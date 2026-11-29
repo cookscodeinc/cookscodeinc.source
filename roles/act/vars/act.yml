@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+act_git_repo:
+  provider: "github"
+  owner: "nektos"
+  name: "act"
+
+act_build:
+  enable: true
+  flags: ""
+  script: "make"
+  checkinstall: true
+
+act_bashrc:
+  enabled: true
+  name: "{{ act_git_repo.name }}"
+  marker: "# {mark} Ansible - {{ act_git_repo.name }}"
+#   block: |
+#     export PATH="{{ build_paths.install_path }}/{{ act_git_repo.name }}/{{  }}/bin/:$PATH"
+
+act_pkgs:
+  apt: [build-essential, git]
+  dnf: []
+  pacman: []

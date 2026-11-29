@@ -1,5 +1,5 @@
 source documentation
-====================================
+====================
 
 .. toctree::
    :maxdepth: 2

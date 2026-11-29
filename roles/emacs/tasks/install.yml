@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Collect running user facts
+  ansible.builtin.include_role:
+    name: cookscodeinc.utils.general
+    tasks_from: sudo_user_facts.yml
+  when: sudo_user is not defined
+
+- name: Install tree-sitter dependency
+  ansible.builtin.include_role:
+    name: cookscodeinc.source.tree_sitter
+    tasks_from: "tree-sitter-install.yml"
+
+- name: Import emacs vars
+  ansible.builtin.include_vars:
+    file: "main.yml"
+
+- name: Source Package Build Initialization Routine
+  ansible.builtin.include_role:
+    name: cookscodeinc.utils.autobuild
+  vars:
+    autobuild_git_repo: "{{ emacs_git_repo }}"
+    autobuild_build: "{{ emacs_build }}"
+    autobuild_pkgs: "{{ emacs_pkgs }}"
+  when: sudo_user is defined

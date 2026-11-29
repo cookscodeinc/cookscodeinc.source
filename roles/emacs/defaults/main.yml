@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+emacs_state: "present"
+emacs_debug: false
+emacs_manage_configuration: false
+emacs_manage_nvm: false
+emacs_manage_rust: false
+emacs_extra_packages: []
+emacs_config_repository: ""
+emacs_config_revision: "main"
+emacs_config_dir: "{{ sudo_user_home }}/.emacs.d"
+emacs_authinfo_manage: false
+emacs_authinfo_path: "{{ sudo_user_home }}/.authinfo"
+emacs_authinfo_entries: []

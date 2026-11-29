@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Display qtbase source build settings
+  ansible.builtin.debug:
+    msg: "Source build requested."
+  when: qtbase_debug | bool
+
+- name: Collect running user facts
+  ansible.builtin.include_role:
+    name: cookscodeinc.utils.general
+    tasks_from: sudo_user_facts.yml
+  when: sudo_user is not defined
+
+- name: Source Package Build Initialization Routine
+  ansible.builtin.include_role:
+    name: cookscodeinc.utils.autobuild
+  vars:
+    autobuild_git_repo: "{{ qtbase_git_repo }}"
+    autobuild_build: "{{ qtbase_build }}"
+    autobuild_pkgs: "{{ qtbase_pkgs }}"
+  when: sudo_user is defined
