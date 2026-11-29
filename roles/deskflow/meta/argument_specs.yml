@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: "Configure deskflow role inputs."
+    options:
+      deskflow_git_repo:
+        type: "dict"
+        description: "Upstream repository selection and requested source revisions passed to Autobuild."
+      deskflow_build:
+        type: "dict"
+        description: "Build options passed to Autobuild."
+      deskflow_bashrc:
+        type: "dict"
+        description: "Optional shell initialization settings passed to Autobuild."
+      deskflow_pkgs:
+        type: "dict"
+        description: "Build dependency package lists keyed by package manager."
+      deskflow_debug:
+        type: "bool"
+        description: "Display the requested role state without exposing configuration secrets."
+        default: false
