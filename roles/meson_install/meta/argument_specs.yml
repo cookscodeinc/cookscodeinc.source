@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: "Configure meson install role inputs."
+    options:
+      meson_install_git_repo:
+        type: "dict"
+        description: "Upstream repository selection and requested source revisions passed to Autobuild."
+      meson_install_build:
+        type: "dict"
+        description: "Build options passed to Autobuild."
+      meson_install_pkgs:
+        type: "dict"
+        description: "Build dependency package lists keyed by package manager."
+      meson_install_debug:
+        type: "bool"
+        description: "Display the requested role state without exposing configuration secrets."
+        default: false

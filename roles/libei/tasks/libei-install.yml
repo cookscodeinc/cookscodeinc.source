@@ -1,15 +1,16 @@
 # SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 ---
+- name: Display libei source build settings
+  ansible.builtin.debug:
+    msg: "Source build requested."
+  when: libei_debug | bool
+
 - name: Collect running user facts
   ansible.builtin.include_role:
     name: cookscodeinc.utils.general
     tasks_from: sudo_user_facts.yml
   when: sudo_user is not defined
-
-- name: Import libei vars
-  ansible.builtin.include_vars:
-    file: "libei.yml"
 
 - name: Source Package Build Initialization Routine
   ansible.builtin.include_role:

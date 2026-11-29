@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+qtbase_git_repo:
+  provider: "github"
+  owner: "qt"
+  name: "qtbase"
+  tags: ["v6.7.3"] # defaults to latest tag or master workspace
+
+qtbase_build:
+  enable: true
+  script: "cmake"
+  checkinstall: true
+
+qtbase_pkgs:
+  apt: [
+    build-essential,
+    cmake,
+    git,
+    qtbase5-dev,
+    qtdeclarative5-dev,
+    libqt5svg5-dev,
+    ninja-build,
+  ]
+  dnf: []
+  pacman: []
+
+qtbase_debug: false

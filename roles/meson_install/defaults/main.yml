@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+meson_install_git_repo:
+  provider: "github"
+  owner: "keithbowes"
+  name: "meson-install"
+#  tags: [] # defaults to latest tag or master workspace
+
+meson_install_build:
+  enable: false
+  script: "make"
+  bashrc:
+    enabled: true
+  checkinstall: false
+
+meson_install_pkgs:
+  apt: []
+  dnf: []
+  pacman: []
+
+meson_install_debug: false
