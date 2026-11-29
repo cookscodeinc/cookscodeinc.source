@@ -8,5 +8,5 @@
   tasks:
     - name: Install act
       ansible.builtin.include_role:
-        name: jcook3701.source.act
+        name: cookscodeinc.source.act
         tasks_from: act-install.yml

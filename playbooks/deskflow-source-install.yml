@@ -8,5 +8,5 @@
   tasks:
     - name: Install deskflow
       ansible.builtin.include_role:
-        name: jcook3701.source.deskflow
+        name: cookscodeinc.source.deskflow
         tasks_from: deskflow-install.yml

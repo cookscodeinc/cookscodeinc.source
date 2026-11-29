@@ -3,35 +3,62 @@
 ---
 - name: Collect running user facts
   ansible.builtin.include_role:
-    name: jcook3701.utils.general
-    task_from: sudo_user_facts.yml
-  when: sudo_user is not defined
+    name: "cookscodeinc.utils.general"
+    tasks_from: "sudo_user_facts.yml"
+  when: sudo_user_home is not defined or sudo_user is not defined
 
-- name: Install and setup nvm
+- name: Install optional NVM tooling
   ansible.builtin.include_role:
-    name: jcook3701.pkgs.nvm
-    task_from: nvm-install.yml
+    name: "cookscodeinc.pkgs.nvm"
+  when: emacs_manage_nvm | bool
 
-- name: Install and setup rust
+- name: Install optional Rust tooling
   ansible.builtin.include_role:
-    name: jcook3701.pkgs.rust
-    task_from: rust-install.yml
+    name: "cookscodeinc.pkgs.rust"
+  when: emacs_manage_rust | bool
 
-- name: Install mdopen
+- name: Install explicitly selected optional packages
   ansible.builtin.include_role:
-    name: jcook3701.pkgs.mdopen
-    task_from: mdopen-install.yml
+    name: "cookscodeinc.utils.pkg_manager"
+  vars:
+    pkg_manager_pkgs: "{{ emacs_extra_packages }}"
+    pkg_manager_state: "present"
+  when: emacs_extra_packages | length > 0
 
-- name: Setup Authinfo
-  ansible.builtin.include_role:
-    name: jcook3701.homelab.common
-    tasks_from: authinfo-config.yml
-
-- name: Configure emacs for current ansible user
+- name: Check out the selected Emacs configuration repository
   ansible.builtin.git:
-    repo: "git@github.com:jcook3701/emacs_configuration.git"
-    dest: "{{ sudo_user_home }}/.emacs.d/"
-    accept_hostkey: true
-    key_file: "{{ sudo_user_home }}/.ssh/id_rsa"
-    version: "master"
+    repo: "{{ emacs_config_repository }}"
+    dest: "{{ emacs_config_dir }}"
+    version: "{{ emacs_config_revision }}"
     update: true
+    force: false
+    accept_hostkey: false
+  become: "{{ ansible_facts.user_id != sudo_user }}"
+  become_user: "{{ sudo_user }}"
+  when: emacs_config_repository | length > 0
+
+- name: Validate explicit Authinfo entries
+  ansible.builtin.assert:
+    that:
+      - emacs_authinfo_entries | length > 0
+      - emacs_authinfo_entry.machine is match('^[a-zA-Z0-9.-]+$')
+      - emacs_authinfo_entry.login is match('^[^\s]+$')
+      - emacs_authinfo_entry.password is match('^[^\s]+$')
+  loop: "{{ emacs_authinfo_entries }}"
+  loop_control:
+    loop_var: emacs_authinfo_entry
+    label: "Authinfo entry"
+  no_log: true
+  when: emacs_authinfo_manage | bool
+
+- name: Write explicitly managed Authinfo configuration
+  ansible.builtin.template:
+    src: "authinfo.j2"
+    dest: "{{ emacs_authinfo_path }}"
+    mode: "0600"
+  become: "{{ ansible_facts.user_id != sudo_user }}"
+  become_user: "{{ sudo_user }}"
+  no_log: true
+  when:
+    - emacs_authinfo_manage | bool
+    - emacs_authinfo_entries | length > 0

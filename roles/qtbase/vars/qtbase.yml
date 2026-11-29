@@ -3,13 +3,13 @@
 ---
 qtbase_git_repo:
   provider: "github"
-  git_owner: "qt"
+  owner: "qt"
   name: "qtbase"
   tags: ["v6.7.3"] # defaults to latest tag or master workspace
 
 qtbase_build:
-  enabled: true
-  script: ""
+  enable: true
+  script: "cmake"
   checkinstall: true
 
 qtbase_pkgs:
@@ -18,7 +18,7 @@ qtbase_pkgs:
     cmake,
     git,
     qtbase5-dev,
-    qtdeclarative5-dev
+    qtdeclarative5-dev,
     libqt5svg5-dev,
     ninja-build,
   ]

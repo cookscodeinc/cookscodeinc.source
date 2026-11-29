@@ -14,10 +14,10 @@ act_build:
 
 act_bashrc:
   enabled: true
-  name: "{{ git_repo.name }}"
-  marker: "# {mark} Ansible - {{ git_repo.name }}"
+  name: "{{ act_git_repo.name }}"
+  marker: "# {mark} Ansible - {{ act_git_repo.name }}"
 #   block: |
-#     export PATH="{{ build_paths.install_path }}/{{ git_repo.name }}/{{  }}/bin/:$PATH"
+#     export PATH="{{ build_paths.install_path }}/{{ act_git_repo.name }}/{{  }}/bin/:$PATH"
 
 act_pkgs:
   apt: [build-essential, git]

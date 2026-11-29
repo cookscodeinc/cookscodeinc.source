@@ -8,5 +8,5 @@
   tasks:
     - name: Install emacs
       ansible.builtin.include_role:
-        name: jcook3701.source.emacs
-        tasks_from: emacs-install.yml
+        name: cookscodeinc.source.emacs
+        tasks_from: "install.yml"

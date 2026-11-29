@@ -35,16 +35,19 @@ emacs_build:
   update_alternatives: true
   bashrc:
     enabled: false
-    name: "{{ git_repo.name }}"
-    marker: "# {mark} Ansible - {{ git_repo.name }}"
+    name: "{{ emacs_git_repo.name }}"
+    marker: "# {mark} Ansible - {{ emacs_git_repo.name }}"
 #   block: |
-#     export PATH="{{ build_paths.install_path }}/{{ git_repo.name }}/{{ tags }}/bin/:$PATH"
+#     export PATH="{{ build_paths.install_path }}/{{ emacs_git_repo.name }}/{{ tags }}/bin/:$PATH"
 
 emacs_pkgs:
   apt:
     [
       build-essential,
       cmake,
+      autoconf,
+      automake,
+      texinfo,
       git,
       ispell,
       libtool,

@@ -8,5 +8,5 @@
   tasks:
     - name: Configure Emacs Init.el
       ansible.builtin.include_role:
-        name: jcook3701.source.emacs
-        tasks_from: emacs-configure.yml
+        name: cookscodeinc.source.emacs
+        tasks_from: "configure.yml"

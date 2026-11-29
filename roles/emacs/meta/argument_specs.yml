@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: "Install and optionally configure Emacs."
+    options:
+      emacs_state:
+        type: "str"
+        default: "present"
+        choices: ["present", "absent", "teardown"]
+        description: "Source lifecycle; removal requires a verified installation manifest."
+      emacs_debug:
+        type: "bool"
+        default: false
+        description: "Display non-sensitive settings."
+      emacs_manage_configuration:
+        type: "bool"
+        default: false
+        description: "Run optional account configuration."
+      emacs_manage_nvm:
+        type: "bool"
+        default: false
+        description: "Install NVM via the package collection."
+      emacs_manage_rust:
+        type: "bool"
+        default: false
+        description: "Install Rust via the package collection."
+      emacs_extra_packages:
+        type: "list"
+        elements: "str"
+        default: []
+        description: "Optional additional packages from configured package repositories."
+      emacs_config_repository:
+        type: "str"
+        default: ""
+        description: "Optional configuration repository URL."
+      emacs_config_revision:
+        type: "str"
+        default: "main"
+        description: "Configuration Git ref."
+      emacs_config_dir:
+        type: "path"
+        description: "Configuration checkout directory."
+      emacs_authinfo_manage:
+        type: "bool"
+        default: false
+        description: "Explicitly manage and replace the selected Authinfo file."
+      emacs_authinfo_path:
+        type: "path"
+        description: "Authinfo file path."
+      emacs_authinfo_entries:
+        type: "list"
+        elements: "dict"
+        default: []
+        no_log: true
+        description: "Explicit credentials supplied through encrypted inventory."
+        options:
+          machine:
+            type: "str"
+            required: true
+            description: "Credential hostname."
+          login:
+            type: "str"
+            required: true
+            description: "Account login."
+          password:
+            type: "str"
+            required: true
+            no_log: true
+            description: "Account credential."

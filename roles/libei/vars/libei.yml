@@ -8,7 +8,7 @@ libei_git_repo:
   tags: [] # defaults to latest tag or master workspace
 
 libei_build:
-  enabled: true
+  enable: true
   script: "meson-ninja"
   checkinstall: true
 
