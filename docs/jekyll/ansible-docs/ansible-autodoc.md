@@ -2,9 +2,9 @@
 title: ansible-autodoc
 layout: default
 nav_order: 1
-parent: jcook3701.source
+parent: cookscodeinc.source
 ---
-#  jcook3701.source
+#  cookscodeinc.source
 
 
 ## Tags:

@@ -10,7 +10,7 @@ deskflow_git_repo:
 deskflow_build:
   enabled: true
   type: "bin"
-  script: "cmake-make"
+  script: "cmake"
   checkinstall: true
 
 deskflow_bashrc:

@@ -8,5 +8,5 @@
   tasks:
     - name: Install cmake
       ansible.builtin.include_role:
-        name: jcook3701.source.cmake
+        name: cookscodeinc.source.cmake
         tasks_from: cmake-install.yml

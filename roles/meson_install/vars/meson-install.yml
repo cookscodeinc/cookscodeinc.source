@@ -8,12 +8,10 @@ meson_install_git_repo:
 #  tags: [] # defaults to latest tag or master workspace
 
 meson_install_build:
-  enabled: false
-  script: "None"
+  enable: false
+  script: "make"
   bashrc:
     enabled: true
-    block: |
-      export PATH="$HOME/{{ build_paths.home }}/{{ git_repo.name }}/:$PATH"
   checkinstall: false
 
 meson_install_pkgs:

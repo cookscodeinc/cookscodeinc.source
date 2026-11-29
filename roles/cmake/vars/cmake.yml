@@ -8,8 +8,8 @@ cmake_git_repo:
   tags: ["v3.30.6"]
 
 cmake_build:
-  enabled: true
-  script: "cmake-build"
+  enable: true
+  script: "cmake"
   checkinstall: true
 
 cmake_pkgs:

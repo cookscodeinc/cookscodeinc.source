@@ -8,5 +8,5 @@
   tasks:
     - name: Install tree-sitter
       ansible.builtin.include_role:
-        name: jcook3701.source.tree_sitter
+        name: cookscodeinc.source.tree_sitter
         tasks_from: tree-sitter-install.yml

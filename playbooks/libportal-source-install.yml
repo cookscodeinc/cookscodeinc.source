@@ -8,5 +8,5 @@
   tasks:
     - name: Install libportal
       ansible.builtin.include_role:
-        name: jcook3701.source.libportal
+        name: cookscodeinc.source.libportal
         tasks_from: libportal-install.yml
