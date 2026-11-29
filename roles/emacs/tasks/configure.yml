@@ -1,0 +1,64 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Collect running user facts
+  ansible.builtin.include_role:
+    name: "cookscodeinc.utils.general"
+    tasks_from: "sudo_user_facts.yml"
+  when: sudo_user_home is not defined or sudo_user is not defined
+
+- name: Install optional NVM tooling
+  ansible.builtin.include_role:
+    name: "cookscodeinc.pkgs.nvm"
+  when: emacs_manage_nvm | bool
+
+- name: Install optional Rust tooling
+  ansible.builtin.include_role:
+    name: "cookscodeinc.pkgs.rust"
+  when: emacs_manage_rust | bool
+
+- name: Install explicitly selected optional packages
+  ansible.builtin.include_role:
+    name: "cookscodeinc.utils.pkg_manager"
+  vars:
+    pkg_manager_pkgs: "{{ emacs_extra_packages }}"
+    pkg_manager_state: "present"
+  when: emacs_extra_packages | length > 0
+
+- name: Check out the selected Emacs configuration repository
+  ansible.builtin.git:
+    repo: "{{ emacs_config_repository }}"
+    dest: "{{ emacs_config_dir }}"
+    version: "{{ emacs_config_revision }}"
+    update: true
+    force: false
+    accept_hostkey: false
+  become: "{{ ansible_facts.user_id != sudo_user }}"
+  become_user: "{{ sudo_user }}"
+  when: emacs_config_repository | length > 0
+
+- name: Validate explicit Authinfo entries
+  ansible.builtin.assert:
+    that:
+      - emacs_authinfo_entries | length > 0
+      - emacs_authinfo_entry.machine is match('^[a-zA-Z0-9.-]+$')
+      - emacs_authinfo_entry.login is match('^[^\s]+$')
+      - emacs_authinfo_entry.password is match('^[^\s]+$')
+  loop: "{{ emacs_authinfo_entries }}"
+  loop_control:
+    loop_var: emacs_authinfo_entry
+    label: "Authinfo entry"
+  no_log: true
+  when: emacs_authinfo_manage | bool
+
+- name: Write explicitly managed Authinfo configuration
+  ansible.builtin.template:
+    src: "authinfo.j2"
+    dest: "{{ emacs_authinfo_path }}"
+    mode: "0600"
+  become: "{{ ansible_facts.user_id != sudo_user }}"
+  become_user: "{{ sudo_user }}"
+  no_log: true
+  when:
+    - emacs_authinfo_manage | bool
+    - emacs_authinfo_entries | length > 0

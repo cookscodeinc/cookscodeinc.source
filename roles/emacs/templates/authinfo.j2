@@ -1,0 +1,7 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% macro authinfo() -%}
+{% for entry in emacs_authinfo_entries %}
+machine {{ entry.machine }} login {{ entry.login }} password {{ entry.password }}
+{% endfor %}
+{%- endmacro %}
+{{- authinfo() }}

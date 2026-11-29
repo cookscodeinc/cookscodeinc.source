@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Look up the dedicated checkout account
+  ansible.builtin.getent:
+    database: "passwd"
+    key: "{{ osx_kvm_checkout_user }}"
+
+- name: Reject privileged checkout accounts
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.getent_passwd[osx_kvm_checkout_user][1] | int != 0
+
+- name: Install Git
+  ansible.builtin.package:
+    name: "{{ osx_kvm_git_package }}"
+    state: "present"
+  become: true
+
+- name: Check out OSX-KVM source
+  ansible.builtin.git:
+    repo: "{{ osx_kvm_repository }}"
+    dest: "{{ osx_kvm_checkout_dir }}"
+    version: "{{ osx_kvm_revision }}"
+    update: "{{ osx_kvm_update }}"
+    force: false
+  become: true
+  become_user: "{{ osx_kvm_checkout_user }}"
