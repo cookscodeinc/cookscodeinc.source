@@ -1,0 +1,4 @@
+---
+minor_changes:
+  - Add an explicit non-root OSX-KVM source checkout role.
+  - Expose existing Autobuild inputs through normal role-default precedence and argument specifications.

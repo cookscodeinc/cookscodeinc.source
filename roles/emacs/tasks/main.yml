@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Display Emacs configuration
+  ansible.builtin.debug:
+    msg:
+      state: "{{ emacs_state }}"
+      manage_configuration: "{{ emacs_manage_configuration }}"
+  when: emacs_debug | bool
+
+- name: Install Emacs from source
+  ansible.builtin.include_tasks: "install.yml"
+  when: emacs_state == 'present'
+
+- name: Configure Emacs
+  ansible.builtin.include_tasks: "configure.yml"
+  when:
+    - emacs_state == 'present'
+    - emacs_manage_configuration | bool
+
+- name: Report unsupported source uninstall
+  ansible.builtin.include_tasks: "uninstall.yml"
+  when: emacs_state in ['absent', 'teardown']

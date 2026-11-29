@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Require a known installation manifest before removing Emacs
+  ansible.builtin.fail:
+    msg: >-
+      Automatic source uninstall is not implemented. Remove the exact package created
+      by Checkinstall using your package manager, or remove a verified versioned prefix manually.
+      User configuration and other installed versions are deliberately preserved.

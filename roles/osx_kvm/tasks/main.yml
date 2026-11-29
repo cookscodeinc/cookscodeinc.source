@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Validate OSX-KVM checkout settings
+  ansible.builtin.assert:
+    that:
+      - osx_kvm_state != 'present' or osx_kvm_revision | length > 0
+      - osx_kvm_state != 'present' or osx_kvm_checkout_user not in ['', 'root']
+      - osx_kvm_state != 'present' or osx_kvm_checkout_dir is match('^/[^/]+/.+')
+      - osx_kvm_state != 'present' or ('..' not in osx_kvm_checkout_dir.split('/'))
+      - osx_kvm_repository is match('^https://')
+
+- name: Display OSX-KVM source checkout configuration
+  ansible.builtin.debug:
+    msg: "{{ osx_kvm_state }}"
+  when: osx_kvm_debug | bool
+
+- name: Install OSX-KVM source checkout
+  ansible.builtin.include_tasks: "state/install.yml"
+  when: osx_kvm_state == 'present'
+
+- name: Remove OSX-KVM source checkout
+  ansible.builtin.include_tasks: "state/uninstall.yml"
+  when: osx_kvm_state == 'absent'
+
+- name: Teardown OSX-KVM source checkout
+  ansible.builtin.include_tasks: "state/teardown.yml"
+  when: osx_kvm_state == 'teardown'

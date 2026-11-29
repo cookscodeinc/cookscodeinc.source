@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+osx_kvm_state: "present"
+osx_kvm_debug: false
+osx_kvm_repository: "https://github.com/kholia/OSX-KVM.git"
+osx_kvm_revision: ""
+osx_kvm_checkout_dir: ""
+osx_kvm_checkout_user: ""
+osx_kvm_update: false

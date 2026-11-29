@@ -1,0 +1,5 @@
+---
+minor_changes:
+  - Connect source installers to the reconciled Autobuild role and provide role entry points.
+breaking_changes:
+  - Configure Emacs account tooling and credential management explicitly instead of using the missing Homelab roles.
