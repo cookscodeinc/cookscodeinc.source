@@ -69,7 +69,7 @@ build_ignore:
 repository: >-
   https://github.com/cookscodeinc/cookscodeinc.source
 documentation: >-
-  https://github.com/cookscodeinc/cookscodeinc.source/blob/master/README.md
+  https://cookscodeinc.github.io/cookscodeinc.source/
 homepage: >-
   https://github.com/cookscodeinc/cookscodeinc.source
 issues: >-
