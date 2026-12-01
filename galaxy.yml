@@ -65,6 +65,7 @@ build_ignore:
   - "docs"
   - ".venv"
   - "Makefile"
+  - "release-policy.json"
 
 repository: >-
   https://github.com/cookscodeinc/cookscodeinc.source
