@@ -21,9 +21,10 @@ official platform archive, verifies the complete checksum on both sides of
 the transfer, refuses unsafe archive members and unexpected existing
 runtime contents, and installs only root-owned versioned files. It creates
 a dedicated non-login worker account with a private home and no
-supplementary groups. The native sandbox acceptance uses fixed local test
-code, verifies workspace writes, rejects a write outside the workspace,
-and verifies denial of a loopback connection with a positive control.
+supplementary groups. Native sandbox acceptance selects the explicit Codex
+`:workspace` permission profile and disables network and temporary-directory
+write grants. Fixed local test code verifies workspace writes, rejects a write
+outside the workspace, and checks loopback denial with a positive control.
 Failure does not enable user namespaces, relax sandboxing or invoke
 inference. A successful probe is not authorization to run generated code:
 outer containment and a bounded inference and dispatch contract must be
