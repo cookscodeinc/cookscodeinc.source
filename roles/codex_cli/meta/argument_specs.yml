@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: "Install a verified native Codex runtime into one dedicated KVM guest."
+    options:
+      codex_cli_install_approved:
+        type: bool
+        default: false
+        description: "Approve only native runtime installation and sandbox acceptance."
+      codex_cli_guest_uuid:
+        type: str
+        required: true
+        description: "Exact independently verified dedicated KVM guest UUID."
+      codex_cli_version:
+        type: str
+        default: "0.169.1"
+        description: "Exact native Codex release."
+      codex_cli_archive_sha512:
+        type: str
+        required: true
+        description: "Independent npm platform archive SHA512."
+      codex_cli_controller_cache:
+        type: str
+        required: true
+        description: "Private absolute controller directory for verified offline artifacts."
