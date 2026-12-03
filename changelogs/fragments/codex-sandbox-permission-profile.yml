@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+bugfixes:
+  - Use the explicit native Codex workspace permission profile for sandbox acceptance.
+  - Report bounded sandbox failure categories without exposing process output.
