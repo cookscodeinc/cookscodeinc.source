@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+codex_cli_install_approved: false
+codex_cli_guest_uuid: ""
+codex_cli_version: "0.169.1"
+codex_cli_archive_sha512: "2a694743f941f63727f18cb9cffb560a948fb2a06f237a54fb43d43dc72bfa92a28\
+  94d8d2520af65c003eecddd98816ae59bc662d19c4a7d8a74515d68f4080a"
+codex_cli_controller_cache: ""

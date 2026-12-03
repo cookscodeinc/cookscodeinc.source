@@ -1,0 +1,178 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Check guest disk space before native archive transfer
+  ansible.builtin.command:
+    argv:
+      - "/usr/bin/python3"
+      - "-I"
+      - "-c"
+      - "import os; s = os.statvfs('/var/tmp'); print(s.f_bavail * s.f_frsize)"
+  become: true
+  register: codex_cli_capacity
+  changed_when: false
+
+- name: Require native runtime staging capacity
+  ansible.builtin.assert:
+    that:
+      - codex_cli_capacity.stdout | int > 1073741824
+
+- name: Inspect the native runtime parent without following links
+  ansible.builtin.stat:
+    path: "/opt/cookscodeinc/native-codex"
+    follow: false
+  become: true
+  register: codex_cli_runtime_parent
+
+- name: Refuse an unrelated or unsafe runtime directory
+  ansible.builtin.assert:
+    that:
+      - codex_cli_runtime_parent.stat.isdir
+      - not codex_cli_runtime_parent.stat.islnk
+      - codex_cli_runtime_parent.stat.uid == 0
+      - codex_cli_runtime_parent.stat.gid == 0
+      - codex_cli_runtime_parent.stat.mode == "0755"
+  when: codex_cli_runtime_parent.stat.exists
+
+- name: Create root-owned native runtime directory
+  ansible.builtin.file:
+    path: "/opt/cookscodeinc/native-codex"
+    state: "directory"
+    owner: "root"
+    group: "root"
+    mode: "0755"
+  become: true
+  when: not codex_cli_runtime_parent.stat.exists
+
+- name: Install or verify the digest-locked offline runtime
+  become: true
+  block:
+    - name: Create private disk-backed staging directory
+      ansible.builtin.tempfile:
+        state: "directory"
+        path: "/var/tmp"
+        prefix: "codex-native-"
+      register: codex_cli_stage
+      changed_when: false
+
+    - name: Transfer the exact reviewed archive into the isolated guest
+      ansible.builtin.copy:
+        src: "{{ codex_cli_controller_cache }}/codex-{{ codex_cli_version }}.tgz"
+        dest: "{{ codex_cli_stage.path }}/codex.tgz"
+        owner: "root"
+        group: "root"
+        mode: "0600"
+      changed_when: false
+
+    - name: Extract or verify the native runtime without executing archive content
+      ansible.builtin.script:
+        cmd: >-
+          codex_archive.py
+          {{ (codex_cli_stage.path + '/codex.tgz') | quote }}
+          {{ codex_cli_archive_sha512 | quote }}
+          {{ ('/opt/cookscodeinc/native-codex/' + codex_cli_version) | quote }}
+          {{ codex_cli_version | quote }}
+        executable: "/usr/bin/python3"
+      register: codex_cli_install
+      changed_when: (codex_cli_install.stdout | from_json).changed | bool
+  always:
+    - name: Remove only this invocation's archive staging
+      ansible.builtin.file:
+        path: "{{ codex_cli_stage.path }}"
+        state: "absent"
+      when: codex_cli_stage.path is defined
+      changed_when: false
+
+- name: Check whether the dedicated worker account already exists
+  ansible.builtin.command:
+    argv: ["/usr/bin/getent", "passwd", "codex-worker"]
+  become: true
+  register: codex_cli_account
+  changed_when: false
+  failed_when: codex_cli_account.rc not in [0, 2]
+
+- name: Refuse unrelated existing worker identity
+  ansible.builtin.assert:
+    that:
+      - >-
+        codex_cli_account.stdout.split(':')[5:] ==
+        ["/var/lib/cookscodeinc-codex-worker", "/usr/sbin/nologin"]
+  when: codex_cli_account.rc == 0
+
+- name: Inspect existing dedicated worker group membership
+  ansible.builtin.command:
+    argv: ["/usr/bin/id", "-Gn", "codex-worker"]
+  become: true
+  register: codex_cli_existing_groups
+  changed_when: false
+  when: codex_cli_account.rc == 0
+
+- name: Verify the existing account is not privileged
+  ansible.builtin.assert:
+    that:
+      - codex_cli_account.stdout.split(':')[2] | int > 0
+      - codex_cli_existing_groups.stdout | trim == "codex-worker"
+  when: codex_cli_account.rc == 0
+
+- name: Ensure dedicated unprivileged worker group
+  ansible.builtin.group:
+    name: "codex-worker"
+    system: true
+    state: "present"
+  become: true
+
+- name: Ensure non-login dedicated worker account without supplementary groups
+  ansible.builtin.user:
+    name: "codex-worker"
+    group: "codex-worker"
+    groups: []
+    append: false
+    shell: "/usr/sbin/nologin"
+    home: "/var/lib/cookscodeinc-codex-worker"
+    create_home: true
+    password_lock: true
+    system: true
+    state: "present"
+  become: true
+
+- name: Require private worker home
+  ansible.builtin.file:
+    path: "/var/lib/cookscodeinc-codex-worker"
+    state: "directory"
+    owner: "codex-worker"
+    group: "codex-worker"
+    mode: "0700"
+  become: true
+
+- name: Install root-owned native sandbox acceptance helper
+  ansible.builtin.copy:
+    src: "codex_sandbox_probe.py"
+    dest: "/opt/cookscodeinc/native-codex/sandbox_probe.py"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+  become: true
+
+- name: Exercise the actual native sandbox as the dedicated worker
+  ansible.builtin.command:
+    argv:
+      - "/usr/sbin/runuser"
+      - "-u"
+      - "codex-worker"
+      - "--"
+      - "/usr/bin/python3"
+      - "-I"
+      - "-B"
+      - "/opt/cookscodeinc/native-codex/sandbox_probe.py"
+      - "/opt/cookscodeinc/native-codex/{{ codex_cli_version }}/vendor/x86_64-unknown-linux-musl/bin/codex"
+      - "{{ codex_cli_version }}"
+      - "/var/lib/cookscodeinc-codex-worker"
+  become: true
+  register: codex_cli_sandbox
+  changed_when: false
+
+- name: Require successful native sandbox acceptance
+  ansible.builtin.assert:
+    that:
+      - (codex_cli_sandbox.stdout | from_json).sandbox_accepted is true
+      - not (codex_cli_sandbox.stdout | from_json).inference_performed
