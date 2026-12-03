@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Require explicitly approved exact offline native worker
+  ansible.builtin.assert:
+    that:
+      - not ansible_check_mode
+      - codex_cli_install_approved | bool
+      - ansible_play_hosts_all | length == 1
+      - inventory_hostname != "localhost"
+      - ansible_facts.distribution == "Ubuntu"
+      - ansible_facts.distribution_version in ["22.04", "24.04"]
+      - ansible_facts.architecture == "x86_64"
+      - codex_cli_guest_uuid is match("^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$")
+      - codex_cli_version is match("^[0-9]+[.][0-9]+[.][0-9]+$")
+      - codex_cli_archive_sha512 is match("^[a-f0-9]{128}$")
+      - codex_cli_controller_cache is match("^/[A-Za-z0-9_./-]+$")
+      - "'..' not in codex_cli_controller_cache.split('/')"
+
+- name: Read the guest UUID
+  ansible.builtin.command:
+    argv: ["/usr/bin/cat", "/sys/class/dmi/id/product_uuid"]
+  become: true
+  register: codex_cli_observed_guest
+  changed_when: false
+
+- name: Read the guest virtualization type
+  ansible.builtin.command:
+    argv: ["/usr/bin/systemd-detect-virt", "--vm"]
+  register: codex_cli_virtualization
+  changed_when: false
+
+- name: Require the exact KVM guest
+  ansible.builtin.assert:
+    that:
+      - codex_cli_observed_guest.stdout | trim | lower == codex_cli_guest_uuid
+      - codex_cli_virtualization.stdout | trim == "kvm"
+
+- name: Stage authenticated public artifact on the controller
+  ansible.builtin.include_tasks: configure/01_seed.yml
+
+- name: Install the native runtime and prove the worker sandbox
+  ansible.builtin.include_tasks: state/install.yml
