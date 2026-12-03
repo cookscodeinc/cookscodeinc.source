@@ -71,10 +71,10 @@ def probe(binary: Path, version: str, home: Path) -> None:
                 [
                     str(binary),
                     "sandbox",
+                    "--permission-profile",
+                    ":workspace",
                     "-C",
                     str(workspace),
-                    "-c",
-                    'sandbox_mode="workspace-write"',
                     "-c",
                     "sandbox_workspace_write.network_access=false",
                     "-c",
@@ -99,10 +99,22 @@ def probe(binary: Path, version: str, home: Path) -> None:
                 timeout=45,
                 check=False,
             )
-            if result.returncode or result.stdout.strip() != SUCCESS:
-                raise ValueError(
-                    "Native sandbox failed or did not enforce the required policy"
-                )
+            if result.returncode:
+                # Report only fixed categories, never arbitrary process output.
+                diagnostic = result.stderr.lower()
+                if "permission-profile" in diagnostic and result.returncode == 2:
+                    raise ValueError("Sandbox permission profile rejected")
+                if "bwrap:" in diagnostic and (
+                    "namespace" in diagnostic or "operation not permitted" in diagnostic
+                ):
+                    raise ValueError("Sandbox namespace creation failed")
+                if "outside workspace was writable" in diagnostic:
+                    raise ValueError("Sandbox outside-workspace write was not denied")
+                if "sandbox network accessible" in diagnostic:
+                    raise ValueError("Sandbox network connection was not denied")
+                raise ValueError("Sandbox command failed")
+            if result.stdout.strip() != SUCCESS:
+                raise ValueError("Sandbox success evidence missing")
             listener.settimeout(0.1)
             try:
                 conn, _ = listener.accept()
@@ -123,8 +135,12 @@ if __name__ == "__main__":
         if len(sys.argv) != 4:
             raise ValueError("Exact worker runtime contract required")
         probe(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]))
-    except (ValueError, OSError, subprocess.SubprocessError):
+    except ValueError as error:
         sys.exit(
-            "Native sandbox acceptance failed; no inference or workload was attempted."
+            f"Native sandbox acceptance failed: {error}; no inference or workload was attempted."
+        )
+    except (OSError, subprocess.SubprocessError):
+        sys.exit(
+            "Native sandbox acceptance failed: local runtime error; no inference or workload was attempted."
         )
     print(json.dumps({"sandbox_accepted": True, "inference_performed": False}))

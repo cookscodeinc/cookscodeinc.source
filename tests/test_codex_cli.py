@@ -109,7 +109,12 @@ def test_explicit_guest_and_sandbox_gates() -> None:
     sandbox = runpy.run_path(str(ROLE / "files/codex_sandbox_probe.py"))
     assert sandbox["SUCCESS"].startswith("PASS")
     code = (ROLE / "files/codex_sandbox_probe.py").read_text()
-    assert 'sandbox_mode="workspace-write"' in code
+    assert '"--permission-profile"' in code
+    assert '":workspace"' in code
+    assert "sandbox_mode=" not in code
+    assert "exclude_tmpdir_env_var=true" in code
+    assert "exclude_slash_tmp=true" in code
+    assert "Sandbox namespace creation failed" in code
     assert "network_access=false" in code
     assert "dangerously" not in code
     assert "codex-worker" in code
