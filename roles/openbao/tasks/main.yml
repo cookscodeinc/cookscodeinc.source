@@ -17,7 +17,7 @@
       - openbao_enabled is boolean
       - openbao_archive_remote is boolean
 
-- name: Require an exact private bind address and exact trusted IPv4 hosts
+- name: Require loopback isolation or an exact private listener and trusted hosts
   ansible.builtin.command:
     argv:
       - /usr/bin/python3
@@ -30,12 +30,14 @@
         bind = ipaddress.IPv4Address(d["bind"])
         clients = [ipaddress.IPv4Address(addr) for addr in d["clients"]]
         assert len(clients) == len(set(clients)) <= 64
-        if d["instance"] == "cookscodeinc-openbao":
+        loopback = ipaddress.IPv4Address("127.0.0.1")
+        if bind == loopback:
+            assert not clients and d["name"] == str(loopback)
+        else:
+            assert d["instance"] == "cookscodeinc-openbao"
             assert any(bind in network for network in nets) and clients
             assert all(any(addr in network for network in nets) for addr in clients)
             assert "." in d["name"] and not d["name"].endswith(".")
-        else:
-            assert bind == ipaddress.IPv4Address("127.0.0.1") and not clients
     stdin: >-
       {{ {'bind': openbao_bind_ip, 'clients': openbao_trusted_ipv4,
       'instance': openbao_instance, 'name': openbao_tls_name} | to_json }}

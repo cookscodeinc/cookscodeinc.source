@@ -49,7 +49,7 @@ recipients. Off-host Raft backups remain separate from unseal custody.
 | --- | --- |
 | `openbao_archive` | Absolute path to the verified release archive. |
 | `openbao_archive_remote` | Use a root-owned, mode `0600` target cache instead of copying the controller artifact. Defaults to `false`. |
-| `openbao_bind_ip` | Exact private IPv4 address assigned to the server. |
+| `openbao_bind_ip` | Exact private IPv4 address assigned to the server or `127.0.0.1` for local-only operation. |
 | `openbao_tls_name` | Exact DNS name in the server certificate and client URL. |
 | `openbao_trusted_ipv4` | Individual private IPv4 addresses of the operator and approved services. CIDRs and public IPs are refused. |
 | `openbao_ca_certificate` | Absolute path to the public CA certificate on the controller. |
@@ -59,6 +59,14 @@ recipients. Off-host Raft backups remain separate from unseal custody.
 | `openbao_cluster_port` | Loopback Raft port. Defaults to `8201`. Preserve it for a single-node restore. |
 | `openbao_enabled` | Enable the unit at boot. Defaults to `true`. |
 | `openbao_instance` | Defaults to `cookscodeinc-openbao`. The other supported names are reserved for disposable tests. |
+
+For a controller on the same trusted host, set both `openbao_bind_ip` and
+`openbao_tls_name` to `127.0.0.1` and set `openbao_trusted_ipv4: []`. The
+certificate uses an IP SAN. The API and Raft bind to loopback only.
+The controller can pass a scoped secret to a local service through
+Ansible. Host-network containers and processes on the host share the
+controller's network boundary. Keep untrusted workloads out of that
+boundary. Separate OpenBao policies and credentials still apply.
 
 The following values are illustrative. The CA paths refer to files already
 managed on the Ansible controller.
