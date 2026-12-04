@@ -1,0 +1,55 @@
+---
+argument_specs:
+  main:
+    short_description: Install the pinned native OpenBao server
+    options:
+      openbao_archive:
+        type: path
+        required: true
+        description: Exact pinned offline release archive.
+      openbao_archive_remote:
+        type: bool
+        default: false
+        description: Use the root-owned archive already staged on the target.
+      openbao_instance:
+        type: str
+        default: cookscodeinc-openbao
+        choices: [cookscodeinc-openbao, cookscodeinc-openbao-lab, cookscodeinc-openbao-restore-lab]
+        description: Name of the managed unit and its private state directory.
+      openbao_port:
+        type: int
+        default: 8200
+        description: API port.
+      openbao_cluster_port:
+        type: int
+        default: 8201
+        description: Loopback cluster port. Preserve this port on restore.
+      openbao_enabled:
+        type: bool
+        default: true
+        description: Enable the unit at boot.
+      openbao_tls_revision:
+        type: str
+        default: v1
+        description: Selected server certificate revision.
+      openbao_tls_name:
+        type: str
+        required: true
+        description: Exact TLS server name.
+      openbao_bind_ip:
+        type: str
+        required: true
+        description: Exact IPv4 bind address.
+      openbao_trusted_ipv4:
+        type: list
+        elements: str
+        required: true
+        description: Exact trusted client IPv4 host addresses.
+      openbao_ca_certificate:
+        type: path
+        required: true
+        description: Public CA certificate on the trusted controller.
+      openbao_ca_key:
+        type: path
+        required: true
+        description: Private CA key path on the trusted controller.

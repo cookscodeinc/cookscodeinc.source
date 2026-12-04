@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Converge openbao on disposable test targets
+  ansible.builtin.import_playbook: "../../../../tests/molecule/runtime-converge.yml"
+  vars:
+    molecule_runtime_role: "cookscodeinc.source.openbao"
+    openbao_instance: cookscodeinc-openbao-lab
+    openbao_enabled: false
+    openbao_bind_ip: 127.0.0.1
+    openbao_tls_name: 127.0.0.1
+    openbao_trusted_ipv4: []
+    openbao_port: 18200
+    openbao_cluster_port: 18201

@@ -1,0 +1,22 @@
+ui = false
+disable_mlock = true
+api_addr = "https://{{ openbao_tls_name }}:{{ openbao_port }}"
+cluster_addr = "https://127.0.0.1:{{ openbao_cluster_port }}"
+storage "raft" {
+  path = "/var/lib/{{ openbao_instance }}"
+  node_id = "openbao"
+}
+audit "file" "managed-file" {
+  description = "Managed OpenBao audit trail"
+  options {
+    file_path = "audit.jsonl"
+    mode = "0600"
+  }
+}
+listener "tcp" {
+  address = "{{ openbao_bind_ip }}:{{ openbao_port }}"
+  cluster_address = "127.0.0.1:{{ openbao_cluster_port }}"
+  tls_cert_file = "{{ openbao_install_dir }}/{{ openbao_tls_revision }}.crt"
+  tls_key_file = "/run/credentials/{{ openbao_instance }}.service/tls-key"
+  tls_min_version = "tls12"
+}
