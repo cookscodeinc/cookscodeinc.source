@@ -39,7 +39,7 @@ argument_specs:
       openbao_bind_ip:
         type: str
         required: true
-        description: Exact IPv4 bind address.
+        description: Exact private IPv4 address or 127.0.0.1 for local-only operation.
       openbao_trusted_ipv4:
         type: list
         elements: str
