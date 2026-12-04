@@ -1,0 +1,173 @@
+---
+- name: Inspect the requested OpenBao TLS revision
+  ansible.builtin.stat:
+    path: "{{ openbao_install_dir }}/{{ openbao_tls_revision }}.{{ item }}"
+    follow: false
+    get_checksum: false
+    get_mime: false
+  loop: [key, crt]
+  register: openbao_tls_files
+
+- name: Refuse an unmanaged or incomplete existing TLS revision
+  ansible.builtin.assert:
+    that:
+      - >-
+        not openbao_key_info.exists or
+        (openbao_key_info.isreg and openbao_key_info.uid == 0 and openbao_key_info.mode == '0600')
+      - >-
+        not openbao_cert_info.exists or
+        (openbao_key_info.exists and openbao_cert_info.isreg and openbao_cert_info.uid == 0)
+  vars:
+    openbao_key_info: "{{ openbao_tls_files.results[0].stat }}"
+    openbao_cert_info: "{{ openbao_tls_files.results[1].stat }}"
+
+- name: Issue the selected OpenBao TLS certificate
+  when: not openbao_tls_files.results[1].stat.exists
+  block:
+    - name: Inspect private signing key in operator custody
+      ansible.builtin.stat:
+        path: "{{ openbao_ca_key }}"
+        follow: false
+        get_checksum: false
+        get_mime: false
+      delegate_to: localhost
+      become: false
+      register: openbao_ca_key_info
+
+    - name: Require a private regular signing key
+      ansible.builtin.assert:
+        that:
+          - openbao_ca_key_info.stat.isreg | default(false)
+          - openbao_ca_key_info.stat.mode == '0600'
+      no_log: true
+
+    - name: Generate the server key on the server only
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/openssl
+          - genpkey
+          - -algorithm
+          - RSA
+          - -pkeyopt
+          - "rsa_keygen_bits:3072"
+          - -out
+          - "{{ openbao_install_dir }}/{{ openbao_tls_revision }}.key"
+        creates: "{{ openbao_install_dir }}/{{ openbao_tls_revision }}.key"
+      no_log: true
+
+    - name: Enforce the server key owner and mode
+      ansible.builtin.file:
+        path: "{{ openbao_install_dir }}/{{ openbao_tls_revision }}.key"
+        state: file
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+    - name: Request a certificate for only the exact listener identity
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/openssl
+          - req
+          - -new
+          - -key
+          - "{{ openbao_install_dir }}/{{ openbao_tls_revision }}.key"
+          - -subj
+          - "/CN={{ openbao_tls_name }}"
+          - -addext
+          - "subjectAltName={{ 'IP' if openbao_tls_name is match('^[0-9.]+$') else 'DNS' }}:{{ openbao_tls_name }}"
+          - -addext
+          - "extendedKeyUsage=serverAuth"
+      changed_when: false
+      register: openbao_csr
+
+    - name: Allocate a random certificate serial on the signing controller
+      ansible.builtin.command:
+        argv: [/usr/bin/openssl, rand, -hex, "16"]
+      delegate_to: localhost
+      become: false
+      changed_when: false
+      register: openbao_serial
+
+    - name: Sign the public certificate request on the operator controller
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/openssl
+          - x509
+          - -req
+          - -CA
+          - "{{ openbao_ca_certificate }}"
+          - -CAkey
+          - "{{ openbao_ca_key }}"
+          - -set_serial
+          - "0x{{ openbao_serial.stdout }}"
+          - -days
+          - "30"
+          - -copy_extensions
+          - copy
+        stdin: "{{ openbao_csr.stdout }}"
+      delegate_to: localhost
+      become: false
+      changed_when: false
+      register: openbao_signed_csr
+      no_log: true
+
+    - name: Install only the signed public certificate
+      ansible.builtin.copy:
+        content: "{{ openbao_signed_csr.stdout }}\n"
+        dest: "{{ openbao_install_dir }}/{{ openbao_tls_revision }}.crt"
+        owner: root
+        group: root
+        mode: "0444"
+
+- name: Install the pinned public trust anchor on the server
+  ansible.builtin.copy:
+    src: "{{ openbao_ca_certificate }}"
+    dest: "{{ openbao_install_dir }}/ca.crt"
+    owner: root
+    group: root
+    mode: "0444"
+
+- name: Verify the certificate chain, listener name, and remaining validity
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/openssl
+      - verify
+      - -purpose
+      - sslserver
+      - -CAfile
+      - "{{ openbao_install_dir }}/ca.crt"
+      - "{{ '-verify_ip' if openbao_tls_name is match('^[0-9.]+$') else '-verify_hostname' }}"
+      - "{{ openbao_tls_name }}"
+      - "{{ openbao_install_dir }}/{{ openbao_tls_revision }}.crt"
+  changed_when: false
+
+- name: Reject a TLS revision that is due for renewal
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/openssl
+      - x509
+      - -noout
+      - -checkend
+      - "86400"
+      - -in
+      - "{{ openbao_install_dir }}/{{ openbao_tls_revision }}.crt"
+  changed_when: false
+
+- name: Derive the installed public key from the private server key
+  ansible.builtin.command:
+    argv: [/usr/bin/openssl, pkey, -pubout, -in, "{{ openbao_install_dir }}/{{ openbao_tls_revision }}.key"]
+  changed_when: false
+  register: openbao_server_public_key
+  no_log: true
+
+- name: Read the signed certificate's public key
+  ansible.builtin.command:
+    argv: [/usr/bin/openssl, x509, -pubkey, -noout, -in, "{{ openbao_install_dir }}/{{ openbao_tls_revision }}.crt"]
+  changed_when: false
+  register: openbao_cert_public_key
+
+- name: Require the signed certificate to match the server key
+  ansible.builtin.assert:
+    that: openbao_server_public_key.stdout == openbao_cert_public_key.stdout
+  no_log: true
