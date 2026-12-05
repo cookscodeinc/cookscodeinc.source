@@ -1,0 +1,157 @@
+---
+- name: Validate OpenBao local paths and listener inputs
+  ansible.builtin.assert:
+    that:
+      - openbao_instance in ['cookscodeinc-openbao', 'cookscodeinc-openbao-lab', 'cookscodeinc-openbao-restore-lab']
+      - openbao_port | int > 1023
+      - openbao_port | int < 65536
+      - openbao_cluster_port | int > 1023
+      - openbao_cluster_port | int < 65536
+      - openbao_port | int != openbao_cluster_port | int
+      - openbao_tls_revision is match('^v[1-9][0-9]{0,8}$')
+      - openbao_tls_name is match('^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$')
+      - openbao_trusted_ipv4 is sequence and openbao_trusted_ipv4 is not string
+      - openbao_ca_certificate is match('^/')
+      - openbao_ca_key is match('^/')
+      - openbao_archive is match('^/')
+      - openbao_enabled is boolean
+      - openbao_archive_remote is boolean
+
+- name: Require loopback isolation or an exact private listener and trusted hosts
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/python3
+      - -I
+      - -c
+      - |
+        import ipaddress, json, sys
+        d = json.load(sys.stdin)
+        nets = tuple(map(ipaddress.ip_network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
+        bind = ipaddress.IPv4Address(d["bind"])
+        clients = [ipaddress.IPv4Address(addr) for addr in d["clients"]]
+        assert len(clients) == len(set(clients)) <= 64
+        loopback = ipaddress.IPv4Address("127.0.0.1")
+        if bind == loopback:
+            assert not clients and d["name"] == str(loopback)
+        else:
+            assert d["instance"] == "cookscodeinc-openbao"
+            assert any(bind in network for network in nets) and clients
+            assert all(any(addr in network for network in nets) for addr in clients)
+            assert "." in d["name"] and not d["name"].endswith(".")
+    stdin: >-
+      {{ {'bind': openbao_bind_ip, 'clients': openbao_trusted_ipv4,
+      'instance': openbao_instance, 'name': openbao_tls_name} | to_json }}
+  changed_when: false
+
+- name: Create the root-managed OpenBao installation directory
+  ansible.builtin.file:
+    path: "{{ openbao_install_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Inspect the controller artifact before copying it
+  ansible.builtin.stat:
+    path: "{{ openbao_archive }}"
+    follow: false
+    checksum_algorithm: sha256
+  register: openbao_controller_archive
+  delegate_to: localhost
+  become: false
+  when: not openbao_archive_remote
+
+- name: Require the exact controller artifact digest
+  ansible.builtin.assert:
+    that:
+      - openbao_controller_archive.stat.isreg | default(false)
+      - openbao_controller_archive.stat.checksum == openbao_archive_sha256
+  when: not openbao_archive_remote
+
+- name: Stage the verified archive without opening network access
+  ansible.builtin.copy:
+    src: "{{ openbao_archive }}"
+    dest: "{{ openbao_install_dir }}/openbao.tar.gz"
+    owner: root
+    group: root
+    mode: "0600"
+  when: not openbao_archive_remote
+
+- name: Inspect the target archive without following links
+  ansible.builtin.stat:
+    path: "{{ openbao_target_archive }}"
+    follow: false
+    checksum_algorithm: sha256
+  register: openbao_archive_info
+
+- name: Require the exact root-owned OpenBao release
+  ansible.builtin.assert:
+    that:
+      - openbao_archive_info.stat.isreg | default(false)
+      - openbao_archive_info.stat.uid == 0
+      - openbao_archive_info.stat.mode == '0600'
+      - openbao_archive_info.stat.checksum == openbao_archive_sha256
+
+- name: Install the pinned OpenBao binary
+  ansible.builtin.unarchive:
+    src: "{{ openbao_target_archive }}"
+    dest: "{{ openbao_install_dir }}"
+    include: [bao]
+    remote_src: true
+    creates: "{{ openbao_install_dir }}/bao"
+    owner: root
+    group: root
+    mode: "0555"
+
+- name: Inspect the installed binary without following links
+  ansible.builtin.stat:
+    path: "{{ openbao_install_dir }}/bao"
+    follow: false
+    checksum_algorithm: sha256
+  register: openbao_binary
+
+- name: Reject unknown OpenBao binaries
+  ansible.builtin.assert:
+    that:
+      - openbao_binary.stat.isreg | default(false)
+      - openbao_binary.stat.uid == 0
+      - openbao_binary.stat.mode == '0555'
+      - openbao_binary.stat.checksum == openbao_binary_sha256
+
+- name: Manage the current OpenBao TLS identity
+  ansible.builtin.include_tasks: tls.yml
+
+- name: Install the confined OpenBao service
+  ansible.builtin.template:
+    src: openbao.service.j2
+    dest: "/etc/systemd/system/{{ openbao_instance }}.service"
+    owner: root
+    group: root
+    mode: "0644"
+  register: openbao_systemd_config
+
+- name: Install the OpenBao listener and storage configuration
+  ansible.builtin.template:
+    src: server.hcl.j2
+    dest: "{{ openbao_install_dir }}/server.hcl"
+    owner: root
+    group: root
+    mode: "0444"
+  register: openbao_server_config
+
+- name: Start or reconcile the exact OpenBao unit
+  ansible.builtin.systemd_service:
+    name: "{{ openbao_instance }}.service"
+    daemon_reload: "{{ openbao_systemd_config.changed }}"
+    enabled: "{{ openbao_enabled }}"
+    state: "{{ 'restarted' if (openbao_systemd_config.changed or openbao_server_config.changed) else 'started' }}"
+  register: openbao_service
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+
+- name: Check the installed release version
+  ansible.builtin.command:
+    argv: ["{{ openbao_install_dir }}/bao", version]
+  register: openbao_version
+  changed_when: false
+  failed_when: not openbao_version.stdout.startswith('OpenBao v2.7.3 ')

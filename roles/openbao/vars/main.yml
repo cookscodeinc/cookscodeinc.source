@@ -1,0 +1,5 @@
+---
+openbao_install_dir: "/opt/{{ openbao_instance }}"
+openbao_target_archive: "{{ openbao_archive if openbao_archive_remote else openbao_install_dir + '/openbao.tar.gz' }}"
+openbao_archive_sha256: "131df9a21cf3dd2dff47107110b369c9974cbdaa482bcbc723b81b3403c68ecd"
+openbao_binary_sha256: "3bc86bbae4adaa1c79bb84670a09d4add3a4a4533d8f7eae95e23127a64a6ff8"

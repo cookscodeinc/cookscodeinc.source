@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="424" viewBox="0 0 960 424" role="img" aria-labelledby="title description">
+  <title id="title">OpenBao deployment, rotation and recovery</title>
+  <desc id="description">The operator installs reviewed artifacts and verifies permitted and denied networks before using custodian shares to initialize and unseal. Approved identities are configured after auditing is active. Replacements are tested before old credentials are revoked. Encrypted snapshots are kept off-host and restored only in a separate isolated rehearsal.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8Z" fill="#345575"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #172b42; }
+    .title { font-size: 30px; font-weight: 700; }
+    .heading { font-size: 18px; font-weight: 700; }
+    .copy { fill: #365274; font-size: 14px; }
+    .step { font-size: 15px; fill: #194d89; font-weight: 700; }
+    .card { fill: #f3f8fe; stroke: #a6bfd9; stroke-width: 1.5; }
+    .edge { fill: none; stroke: #345575; stroke-width: 2.3; marker-end: url(#arrow); }
+  </style>
+  <rect x="1" y="1" width="958" height="422" rx="24" fill="#fff" stroke="#b8c9dc" stroke-width="2"/>
+  <text x="32" y="54" class="title">OpenBao deployment and recovery</text>
+
+  <path class="edge" d="M304 146H350"/>
+  <path class="edge" d="M610 146H656"/>
+  <path class="edge" d="M786 203V246"/>
+  <path class="edge" d="M656 303H610"/>
+  <path class="edge" d="M350 303H304"/>
+
+  <rect class="card" x="44" y="89" width="260" height="114" rx="12"/>
+  <text x="62" y="116" class="step">01</text>
+  <text x="62" y="142" class="heading">Install the server</text>
+  <text x="62" y="170" class="copy">Verify artifact and TLS trust.</text>
+  <text x="62" y="190" class="copy">Confirm Raft state is private.</text>
+
+  <rect class="card" x="350" y="89" width="260" height="114" rx="12"/>
+  <text x="368" y="116" class="step">02</text>
+  <text x="368" y="142" class="heading">Verify network paths</text>
+  <text x="368" y="170" class="copy">Trusted endpoint passes TLS.</text>
+  <text x="368" y="190" class="copy">Worker-side route is denied.</text>
+
+  <rect class="card" x="656" y="89" width="260" height="114" rx="12"/>
+  <text x="674" y="116" class="step">03</text>
+  <text x="674" y="142" class="heading">Initialize and unseal</text>
+  <text x="674" y="170" class="copy">Use separate GPG custody.</text>
+  <text x="674" y="190" class="copy">Confirm file auditing is active.</text>
+
+  <rect class="card" x="656" y="246" width="260" height="114" rx="12"/>
+  <text x="674" y="273" class="step">04</text>
+  <text x="674" y="299" class="heading">Onboard a service</text>
+  <text x="674" y="327" class="copy">Bind one identity to one path.</text>
+  <text x="674" y="347" class="copy">Check access, then revoke root.</text>
+
+  <rect class="card" x="350" y="246" width="260" height="114" rx="12"/>
+  <text x="368" y="273" class="step">05</text>
+  <text x="368" y="299" class="heading">Rotate with overlap</text>
+  <text x="368" y="327" class="copy">Issue and test the replacement.</text>
+  <text x="368" y="347" class="copy">Then revoke old access.</text>
+
+  <rect class="card" x="44" y="246" width="260" height="114" rx="12"/>
+  <text x="62" y="273" class="step">06</text>
+  <text x="62" y="299" class="heading">Back up and rehearse</text>
+  <text x="62" y="327" class="copy">Encrypt snapshots off-host.</text>
+  <text x="62" y="347" class="copy">Restore on an isolated node.</text>
+
+  <text x="44" y="398" class="copy">A restart seals the single node. Allow for outage and operator unseal during TLS renewal.</text>
+</svg>
