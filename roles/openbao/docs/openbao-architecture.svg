@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="552" viewBox="0 0 960 552" role="img" aria-labelledby="title description">
+  <title id="title">OpenBao in the self-hosted automation stack</title>
+  <desc id="description">Reviewed source reaches the managed OpenBao instance through the operator's Ansible controller. The controller keeps the signing key and bootstrap custody, while OpenBao owns Raft state and its audit log. Only approved services read their named secret over TLS and use it in their server-side requests. Disposable workers use the trusted adapter for bounded jobs and have no route to the secret store.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8Z" fill="#345575"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #172b42; }
+    .title { font-size: 30px; font-weight: 700; }
+    .lane { fill: #365274; font-size: 16px; font-weight: 700; }
+    .heading { font-size: 18px; font-weight: 700; }
+    .copy { fill: #365274; font-size: 14px; }
+    .card { fill: #fff; stroke: #b8c9dc; stroke-width: 1.5; }
+    .edge { fill: none; stroke: #345575; stroke-width: 2.3; marker-end: url(#arrow); }
+  </style>
+  <rect x="1" y="1" width="958" height="550" rx="24" fill="#fff" stroke="#b8c9dc" stroke-width="2"/>
+  <text x="32" y="54" class="title">OpenBao in the automation stack</text>
+  <rect x="24" y="78" width="912" height="347" rx="18" fill="#edf5fd" stroke="#a6bfd9" stroke-dasharray="6 5" stroke-width="1.5"/>
+  <text x="44" y="109" class="lane">Trusted management and service networks</text>
+
+  <path class="edge" d="M270 183H334"/>
+  <path class="edge" d="M610 183H674"/>
+  <path class="edge" d="M792 233V257H479V274"/>
+  <path class="edge" d="M610 324H674"/>
+  <path class="edge" d="M478 233V246H156V274"/>
+  <path class="edge" d="M479 463V374"/>
+
+  <rect class="card" x="48" y="131" width="222" height="102" rx="12"/>
+  <text x="66" y="164" class="heading">Reviewed source</text>
+  <text x="66" y="190" class="copy">Role, policy and artifact</text>
+  <text x="66" y="211" class="copy">reviewed in Git and CI</text>
+
+  <rect class="card" x="334" y="131" width="276" height="102" rx="12"/>
+  <text x="353" y="164" class="heading">Ansible controller</text>
+  <text x="353" y="190" class="copy">Installs the role and signs TLS</text>
+  <text x="353" y="211" class="copy">Vault and GPG hold bootstrap data</text>
+
+  <rect x="674" y="131" width="236" height="102" rx="12" fill="#d6e8fd" stroke="#5b88bd" stroke-width="1.6"/>
+  <text x="693" y="164" class="heading">OpenBao</text>
+  <text x="693" y="190" class="copy">Private TLS API and policies</text>
+  <text x="693" y="211" class="copy">Raft state and local audit log</text>
+
+  <rect class="card" x="48" y="274" width="222" height="100" rx="12"/>
+  <text x="66" y="307" class="heading">Off-host backup</text>
+  <text x="66" y="334" class="copy">Encrypted Raft snapshots</text>
+  <text x="66" y="355" class="copy">Separate from unseal shares</text>
+
+  <rect class="card" x="334" y="274" width="276" height="100" rx="12"/>
+  <text x="353" y="307" class="heading">Trusted service adapter</text>
+  <text x="353" y="334" class="copy">AppRole reads one named secret</text>
+  <text x="353" y="355" class="copy">Provider calls stay server-side</text>
+
+  <rect class="card" x="674" y="274" width="236" height="100" rx="12"/>
+  <text x="693" y="307" class="heading">Upstream service</text>
+  <text x="693" y="334" class="copy">Provider API or private app</text>
+  <text x="693" y="355" class="copy">receives the approved request</text>
+
+  <rect x="334" y="463" width="276" height="64" rx="12" fill="#fff1e7" stroke="#cc8f69" stroke-width="1.5"/>
+  <text x="353" y="490" class="heading">Disposable worker</text>
+  <text x="353" y="513" class="copy">Job inputs and results only</text>
+  <text x="495" y="405" class="copy">Bounded interface</text>
+  <path d="M636 496h29m-15-8 15 8-15 8" fill="none" stroke="#9d451d" stroke-width="2"/>
+  <path d="M670 488v16" stroke="#9d451d" stroke-width="2"/>
+  <text x="681" y="502" font-size="15" font-weight="650" fill="#803313" style="fill:#803313">No direct route to OpenBao</text>
+</svg>

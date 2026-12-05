@@ -1,0 +1,33 @@
+[Unit]
+Description=OpenBao integrated storage secrets service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory={{ openbao_instance }}
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/{{ openbao_instance }}
+UMask=0077
+LoadCredential=tls-key:{{ openbao_install_dir }}/{{ openbao_tls_revision }}.key
+ExecStart={{ openbao_install_dir }}/bao server -config={{ openbao_install_dir }}/server.hcl
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow={{ (['127.0.0.1', openbao_bind_ip] + openbao_trusted_ipv4) | unique | join(' ') }}
+MemorySwapMax=0
+
+[Install]
+WantedBy=multi-user.target

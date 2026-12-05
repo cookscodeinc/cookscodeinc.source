@@ -1,0 +1,7 @@
+---
+openbao_instance: "cookscodeinc-openbao"
+openbao_port: 8200
+openbao_cluster_port: 8201
+openbao_tls_revision: "v1"
+openbao_enabled: true
+openbao_archive_remote: false
