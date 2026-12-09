@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Restart Deskflow
+  ansible.builtin.systemd:
+    name: "{{ deskflow_service_name }}"
+    state: restarted
+    daemon_reload: true
+  become: true
+  when:
+    - deskflow_state == 'present'
+    - deskflow_mode | length > 0
+
+- name: Reload systemd for Deskflow
+  ansible.builtin.systemd:
+    daemon_reload: true
+  become: true

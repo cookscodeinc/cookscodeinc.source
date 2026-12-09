@@ -1,0 +1,14 @@
+#!/bin/sh
+# {{ ansible_managed }}
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Wait up to two minutes for the display manager's X socket and authority file.
+i=0
+while [ ! -S /tmp/.X11-unix/X{{ deskflow_display_number }} ] || [ ! -s "{{ deskflow_xauthority }}" ]; do
+  i=$((i + 1))
+  if [ "$i" -ge 120 ]; then
+    echo "X display {{ deskflow_display }} or {{ deskflow_xauthority }} not ready" >&2
+    exit 1
+  fi
+  sleep 1
+done

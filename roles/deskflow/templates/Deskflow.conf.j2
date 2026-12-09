@@ -1,0 +1,30 @@
+# {{ ansible_managed }}
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Settings for the pre-login deskflow-core service (deskflow-core {{ deskflow_mode }} -s {{ deskflow_settings_file }}).
+[core]
+computerName={{ deskflow_screen_name }}
+port={{ deskflow_port | int }}
+
+[security]
+tlsEnabled={{ deskflow_tls_enabled | bool | lower }}
+certificate={{ deskflow_tls_certificate }}
+checkPeerFingerprints={{ deskflow_tls_enabled | bool | lower }}
+
+[server]
+externalConfig={{ (deskflow_mode == 'server') | lower }}
+externalConfigFile={{ deskflow_server_config }}
+
+[client]
+remoteHost={{ deskflow_server_address }}
+
+[log]
+toFile=false
+{% if deskflow_mode == 'server' %}
+{# Deskflow 1.27 reads the screen list from these groups, not from the server config's screens section. #}
+{% for deskflow_screen in deskflow_screens %}
+
+[computer_{{ deskflow_screen }}]
+name={{ deskflow_screen }}
+{% endfor %}
+{% endif %}
