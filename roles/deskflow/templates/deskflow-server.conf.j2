@@ -1,0 +1,12 @@
+# {{ ansible_managed }}
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The screen list lives in Deskflow.conf ([computer_<name>] groups); Deskflow 1.27 ignores a screens section here.
+section: links
+{% for deskflow_screen, deskflow_screen_links in deskflow_links.items() %}
+	{{ deskflow_screen }}:
+{% for deskflow_link in deskflow_screen_links %}
+		{{ deskflow_link }}
+{% endfor %}
+{% endfor %}
+end

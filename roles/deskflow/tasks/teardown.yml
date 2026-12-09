@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+# The configuration holds this host's private key and the trusted fingerprints.
+- name: Remove the Deskflow configuration
+  ansible.builtin.file:
+    path: "{{ deskflow_config_dir }}"
+    state: absent
+  become: true
+
+- name: Uninstall the dependency chain
+  ansible.builtin.apt:
+    name: "{{ deskflow_dependency_packages }}"
+    state: absent
+  become: true

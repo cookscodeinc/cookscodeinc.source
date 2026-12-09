@@ -1,5 +1,47 @@
 # SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 ---
-- name: Execute deskflow source installation
-  ansible.builtin.include_tasks: "deskflow-install.yml"
+- name: Display Deskflow role settings
+  ansible.builtin.debug:
+    msg:
+      state: "{{ deskflow_state }}"
+      version: "{{ deskflow_version }}"
+      mode: "{{ deskflow_mode }}"
+      screen: "{{ deskflow_screen_name }}"
+      peers: "{{ deskflow_peers }}"
+  when: deskflow_debug | bool
+
+- name: Validate Deskflow settings
+  ansible.builtin.assert:
+    that:
+      - deskflow_state in ['present', 'absent', 'teardown']
+      - deskflow_mode in ['', 'server', 'client']
+      - deskflow_version is match('^v?[0-9]+[.][0-9]+[.][0-9]+$')
+      - deskflow_mode != 'client' or deskflow_server_address | length > 0
+      - deskflow_mode != 'server' or deskflow_screen_name in deskflow_screens
+      - deskflow_screen_name is match('^[A-Za-z0-9][A-Za-z0-9._-]*$')
+      - deskflow_install_prefix is match('^/') and deskflow_deps_prefix is match('^/')
+      - deskflow_config_dir is match('^/.+')
+      - ansible_facts['os_family'] == 'Debian'
+    fail_msg: >-
+      Check deskflow_state, deskflow_mode, deskflow_version, deskflow_server_address (clients),
+      deskflow_screens (must list this host on the server) and the prefixes. Debian-family hosts only (Checkinstall).
+    quiet: true
+
+- name: Build and install Deskflow
+  ansible.builtin.include_tasks: install.yml
+  when: deskflow_state == 'present'
+
+- name: Configure the Deskflow service and pairing
+  ansible.builtin.include_tasks: configure.yml
+  when:
+    - deskflow_state == 'present'
+    - deskflow_mode | length > 0
+
+- name: Remove Deskflow
+  ansible.builtin.include_tasks: uninstall.yml
+  when: deskflow_state in ['absent', 'teardown']
+
+- name: Remove the Deskflow configuration and dependency chain
+  ansible.builtin.include_tasks: teardown.yml
+  when: deskflow_state == 'teardown'

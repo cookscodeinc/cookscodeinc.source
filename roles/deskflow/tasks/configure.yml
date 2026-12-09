@@ -1,0 +1,135 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Create the Deskflow configuration directories
+  ansible.builtin.file:
+    path: "{{ deskflow_config_path }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "{{ '0700' if deskflow_config_path == deskflow_tls_dir else '0755' }}"
+  become: true
+  loop: ["{{ deskflow_config_dir }}", "{{ deskflow_tls_dir }}"]
+  loop_control:
+    loop_var: deskflow_config_path
+
+# deskflow-core reads its key and certificate from one PEM file; only the GUI would generate it.
+- name: Generate this host's TLS certificate
+  ansible.builtin.shell:
+    cmd: >-
+      set -euo pipefail; umask 077; work=$(mktemp -d); trap 'rm -rf "$work"' EXIT;
+      openssl req -x509 -newkey rsa:{{ deskflow_tls_key_size | int }} -nodes -sha256 -days 3650
+      -subj "/CN={{ deskflow_screen_name }}" -keyout "$work/key.pem" -out "$work/cert.pem" 2>/dev/null;
+      cat "$work/key.pem" "$work/cert.pem" > {{ deskflow_tls_certificate | quote }}
+    executable: /bin/bash
+    creates: "{{ deskflow_tls_certificate }}"
+  become: true
+  notify: Restart Deskflow
+  when: deskflow_tls_enabled | bool
+
+- name: Read this host's certificate fingerprint
+  ansible.builtin.command:
+    argv: ["openssl", "x509", "-in", "{{ deskflow_tls_certificate }}", "-noout", "-fingerprint", "-sha256"]
+  register: deskflow_fingerprint_output
+  changed_when: false
+  become: true
+  when: deskflow_tls_enabled | bool
+
+# Deskflow stores a fingerprint as v2:sha256:<lowercase hex of the DER certificate digest>.
+- name: Publish this host's fingerprint to the other hosts in the play
+  ansible.builtin.set_fact:
+    deskflow_fingerprint: >-
+      {{ 'v2:sha256:' ~ (deskflow_fingerprint_output.stdout.split('=', 1)[1] | replace(':', '') | lower) }}
+    deskflow_published_mode: "{{ deskflow_mode }}"
+  when: deskflow_tls_enabled | bool
+
+- name: Trust the paired hosts' certificates
+  ansible.builtin.lineinfile:
+    path: "{{ deskflow_trust_file }}"
+    line: "{{ hostvars[deskflow_peer].deskflow_fingerprint }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0600"
+  become: true
+  # A peer outside this run (for example with --limit) is skipped; its earlier entry stays.
+  loop: "{{ deskflow_peers }}"
+  loop_control:
+    loop_var: deskflow_peer
+  when:
+    - deskflow_tls_enabled | bool
+    - hostvars[deskflow_peer].deskflow_fingerprint is defined
+    - hostvars[deskflow_peer].deskflow_published_mode | default('') != deskflow_mode
+  notify: Restart Deskflow
+
+- name: Write the Deskflow settings
+  ansible.builtin.template:
+    src: Deskflow.conf.j2
+    dest: "{{ deskflow_settings_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify: Restart Deskflow
+
+- name: Write the server layout
+  ansible.builtin.template:
+    src: deskflow-server.conf.j2
+    dest: "{{ deskflow_server_config }}"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: deskflow_mode == 'server'
+  notify: Restart Deskflow
+
+- name: Check whether ufw is active
+  ansible.builtin.command:
+    argv: ["ufw", "status"]
+  register: deskflow_ufw
+  changed_when: false
+  failed_when: false
+  become: true
+  when:
+    - deskflow_mode == 'server'
+    - deskflow_manage_ufw | bool
+
+- name: Allow Deskflow through ufw
+  ansible.builtin.command:
+    argv: ["ufw", "allow", "{{ deskflow_port }}/tcp"]
+  register: deskflow_ufw_rule
+  changed_when: "'Skipping' not in deskflow_ufw_rule.stdout"
+  become: true
+  when:
+    - deskflow_mode == 'server'
+    - deskflow_manage_ufw | bool
+    - "deskflow_ufw.stdout | default('') is search('Status: active')"
+
+- name: Install the display wait script
+  ansible.builtin.template:
+    src: wait-for-display.sh.j2
+    dest: "{{ deskflow_wait_script }}"
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Install the pre-login service
+  ansible.builtin.template:
+    src: deskflow.service.j2
+    dest: "/etc/systemd/system/{{ deskflow_service_name }}.service"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  register: deskflow_unit_file
+  notify: Restart Deskflow
+
+# Reload systemd only when the unit changed: an unneeded daemon-reload once stalled PID 1 on second-chance.
+- name: Enable and start the Deskflow service
+  ansible.builtin.systemd:
+    name: "{{ deskflow_service_name }}"
+    enabled: true
+    state: started
+    daemon_reload: "{{ deskflow_unit_file is changed }}"
+  become: true
