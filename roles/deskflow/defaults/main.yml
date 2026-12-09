@@ -1,47 +1,88 @@
 # SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 ---
+# -------------------------------------------------------------------------
+# Lifecycle
+# -------------------------------------------------------------------------
+# present builds, installs and (with deskflow_mode) configures and starts the service;
+# absent stops the service and removes Deskflow; teardown also removes the configuration and the dependency chain.
+deskflow_state: present
+deskflow_debug: false
+
+# -------------------------------------------------------------------------
+# Source build
+# -------------------------------------------------------------------------
+deskflow_version: "v1.27.0"
 deskflow_git_repo:
   provider: "github"
   owner: "deskflow"
   name: "deskflow"
-  # tags: ["v1.17.2"]
+  tags: ["{{ deskflow_version }}"]
 
-deskflow_build:
-  enabled: true
-  type: "bin"
-  script: "cmake"
-  checkinstall: true
+# Deskflow installs here as the Checkinstall package deskflow-<version>.
+deskflow_install_prefix: "/usr/local"
 
-deskflow_bashrc:
-  enabled: true
+# Build Deskflow's newer dependencies (cmake, Qt, libei, libportal) into one private prefix.
+# Needed on Ubuntu 22.04 and other releases older than Qt 6.7, libportal 0.9.1 and libei 1.3.
+deskflow_build_dependencies: true
+deskflow_deps_prefix: "/opt/deskflow-deps"
+
+# Non-root account that compiles; empty uses the Autobuild default (the sudo or connection account).
+deskflow_build_user: ""
+# Parallel compile jobs; 0 lets the build tool decide. Qt needs about 1.5 GB of RAM per job.
+deskflow_build_jobs: 0
+
+# Override clone URLs by name (cmake, qtbase, qtsvg, qttools, libei, libportal, deskflow), e.g. local mirrors.
+deskflow_source_urls: {}
+
+# Deskflow 1.27 needs C++20 library features (std::make_shared<T[]>) that GCC 11, Ubuntu 22.04's default, lacks.
+# Deskflow alone is compiled with these; the dependency chain uses the default compiler.
+deskflow_cc: "gcc-12"
+deskflow_cxx: "g++-12"
+
+# Older packages that own Deskflow's files (an earlier Checkinstall build was named "deskflow").
+deskflow_replace_packages: ["deskflow"]
 
 deskflow_pkgs:
   apt:
     [
-      build-essential,
-      cmake,
-      ninja-build,
-      xorg-dev,
-      libx11-dev,
-      libxtst-dev,
-      libssl-dev,
-      libglib2.0-dev,
-      libgdk-pixbuf-2.0-dev,
-      libnotify-dev,
-      libxkbfile-dev,
-      qt6-base-dev,
-      qt6-tools-dev,
-      libgtk-3-dev,
-      libgtest-dev,
-      libgmock-dev,
-      libpugixml-dev,
-      libei-dev,
-      libportal-dev,
-      libtomlplusplus-dev,
-      libcli11-dev,
+      build-essential, gcc-12, g++-12, git, pkg-config, ninja-build, checkinstall, python3, perl, openssl,
+      cmake, libssl-dev,
+      libfontconfig1-dev, libfreetype-dev, libx11-dev, libx11-xcb-dev, libxext-dev, libxfixes-dev, libxi-dev,
+      libxrender-dev, libxcb1-dev, libxcb-cursor-dev, libxcb-glx0-dev, libxcb-keysyms1-dev, libxcb-image0-dev,
+      libxcb-shm0-dev, libxcb-icccm4-dev, libxcb-sync-dev, libxcb-xfixes0-dev, libxcb-shape0-dev, libxcb-randr0-dev,
+      libxcb-render-util0-dev, libxcb-util-dev, libxcb-xinerama0-dev, libxcb-xkb-dev, libxkbcommon-dev,
+      libxkbcommon-x11-dev, libgl-dev, libegl-dev, libglib2.0-dev, libgtk-3-dev, libdbus-1-dev, libharfbuzz-dev,
+      libpng-dev, libjpeg-dev, zlib1g-dev, libdouble-conversion-dev, libpcre2-dev, libzstd-dev,
+      meson, python3-attr, python3-jinja2, libsystemd-dev, libevdev-dev,
+      libxtst-dev, libxinerama-dev, libxrandr-dev, libxkbfile-dev, libxkbregistry-dev, libsm-dev, libice-dev,
     ]
-  dnf: []
-  pacman: []
 
-deskflow_debug: false
+# -------------------------------------------------------------------------
+# Pre-login service and pairing
+# -------------------------------------------------------------------------
+# server or client runs deskflow-core as a system service on the login screen's X display; empty installs only.
+deskflow_mode: ""
+deskflow_screen_name: "{{ inventory_hostname_short }}"
+# Client only: the server's address (several may be comma separated).
+deskflow_server_address: ""
+deskflow_port: 24800
+
+# X display and authority of the display manager (lightdm defaults); the service waits for both.
+deskflow_display: ":0"
+deskflow_xauthority: "/var/run/lightdm/root/:0"
+
+deskflow_config_dir: "/etc/deskflow"
+deskflow_service_name: "deskflow"
+deskflow_tls_enabled: true
+deskflow_tls_key_size: 2048
+
+# Server layout: screen names, and per screen a list of links in Deskflow's server config syntax.
+deskflow_screens: []
+deskflow_links: {}
+
+# Other hosts in the play whose certificate fingerprints are trusted (the server on a client, clients on a server).
+deskflow_peers: []
+
+# Open the port with ufw on the server when ufw is active.
+deskflow_manage_ufw: true

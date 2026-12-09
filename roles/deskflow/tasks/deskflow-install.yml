@@ -1,38 +1,6 @@
 # SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 ---
-- name: Display deskflow source build settings
-  ansible.builtin.debug:
-    msg: "Source build requested."
-  when: deskflow_debug | bool
-
-- name: Collect running user facts
-  ansible.builtin.include_role:
-    name: cookscodeinc.utils.general
-    tasks_from: sudo_user_facts.yml
-  when: sudo_user is not defined
-
-- name: Install qtbase dependency
-  ansible.builtin.include_role:
-    name: cookscodeinc.source.qtbase
-    tasks_from: qtbase-install.yml
-
-- name: Install libportal dependency
-  ansible.builtin.include_role:
-    name: cookscodeinc.source.libportal
-    tasks_from: libportal-install.yml
-
-- name: Install libei dependency
-  ansible.builtin.include_role:
-    name: cookscodeinc.source.libei
-    tasks_from: libei-install.yml
-
-- name: Source Package Build Initialization Routine
-  ansible.builtin.include_role:
-    name: cookscodeinc.utils.autobuild
-  vars:
-    autobuild_git_repo: "{{ deskflow_git_repo }}"
-    autobuild_build: "{{ deskflow_build }}"
-    autobuild_pkgs: "{{ deskflow_pkgs }}"
-    autobuild_bashrc: "{{ deskflow_bashrc }}"
-  when: sudo_user is defined
+# Compatibility entry point for playbooks/deskflow-source-install.yml and older callers.
+- name: Run the Deskflow role
+  ansible.builtin.include_tasks: main.yml

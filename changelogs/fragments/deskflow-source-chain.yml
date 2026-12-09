@@ -1,0 +1,15 @@
+---
+major_changes:
+  - >-
+    deskflow - builds Deskflow v1.27.0 with cookscodeinc.utils.autobuild and, on releases older than its minimums such
+    as Ubuntu 22.04, first builds cmake 3.30.6, Qt 6.8.3 (qtbase with xcb, GTK theme, fontconfig and OpenSSL; qtsvg;
+    qttools), libei 1.3.0 and libportal 0.9.1 into /opt/deskflow-deps. Deskflow loads that Qt through its run path.
+    Every piece is a Checkinstall package, so repeat runs skip what is installed.
+  - >-
+    deskflow - deskflow_mode server or client runs deskflow-core as a system service on the display manager's X
+    display, so it works on the login screen and after login, and pairs the hosts in the play by exchanging their
+    certificate fingerprints. The new cookscodeinc.source.deskflow playbook runs it for the deskflow_hosts group.
+minor_changes:
+  - >-
+    deskflow - deskflow_state present, absent or teardown (teardown also removes /etc/deskflow and the dependency
+    chain); an older package that owns Deskflow's files (deskflow_replace_packages) is removed before installing.
