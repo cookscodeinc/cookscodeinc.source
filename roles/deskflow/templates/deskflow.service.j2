@@ -1,0 +1,20 @@
+# {{ ansible_managed }}
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Runs Deskflow on the display manager's X display, so it works on the login screen and after login.
+[Unit]
+Description=Deskflow keyboard and mouse sharing ({{ deskflow_mode }} {{ deskflow_screen_name }})
+After=display-manager.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=DISPLAY={{ deskflow_display }}
+Environment=XAUTHORITY={{ deskflow_xauthority }}
+ExecStartPre={{ deskflow_wait_script }}
+ExecStart={{ deskflow_core_binary }} {{ deskflow_mode }} --new-instance -s {{ deskflow_settings_file }}
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=graphical.target

@@ -3,21 +3,123 @@
 ---
 argument_specs:
   main:
-    short_description: "Configure deskflow role inputs."
+    short_description: "Build Deskflow from source, run it before login and pair hosts."
     options:
-      deskflow_git_repo:
-        type: "dict"
-        description: "Upstream repository selection and requested source revisions passed to Autobuild."
-      deskflow_build:
-        type: "dict"
-        description: "Build options passed to Autobuild."
-      deskflow_bashrc:
-        type: "dict"
-        description: "Optional shell initialization settings passed to Autobuild."
-      deskflow_pkgs:
-        type: "dict"
-        description: "Build dependency package lists keyed by package manager."
+      deskflow_state:
+        type: "str"
+        default: "present"
+        choices: ["present", "absent", "teardown"]
+        description: "present builds and installs (and configures with deskflow_mode); absent stops the service and
+          uninstalls Deskflow; teardown also removes the configuration and the dependency chain."
       deskflow_debug:
         type: "bool"
-        description: "Display the requested role state without exposing configuration secrets."
         default: false
+        description: "Display the role settings."
+      deskflow_version:
+        type: "str"
+        default: "v1.27.0"
+        description: "Deskflow release tag to build."
+      deskflow_git_repo:
+        type: "dict"
+        description: "Deskflow repository passed to cookscodeinc.utils.autobuild; tags follow deskflow_version."
+      deskflow_install_prefix:
+        type: "path"
+        default: "/usr/local"
+        description: "Installation prefix of the deskflow-<version> Checkinstall package."
+      deskflow_build_dependencies:
+        type: "bool"
+        default: true
+        description: "Build cmake, Qt (qtbase, qtsvg, qttools), libei and libportal into deskflow_deps_prefix.
+          Needed on Ubuntu 22.04 and other releases older than Deskflow's minimums."
+      deskflow_deps_prefix:
+        type: "path"
+        default: "/opt/deskflow-deps"
+        description: "Private prefix for the dependency chain; Deskflow loads it through its run path."
+      deskflow_build_user:
+        type: "str"
+        default: ""
+        description: "Non-root account that compiles; empty uses the sudo account, else the connection account."
+      deskflow_build_jobs:
+        type: "int"
+        default: 0
+        description: "Parallel compile jobs; 0 lets the build tool decide. Qt needs about 1.5 GB of RAM per job."
+      deskflow_source_urls:
+        type: "dict"
+        default: {}
+        description: "Clone URL overrides by name (cmake, qtbase, qtsvg, qttools, libei, libportal, deskflow)."
+      deskflow_cc:
+        type: "str"
+        default: "gcc-12"
+        description: "C compiler for Deskflow; 1.27 needs GCC 12 or newer (Ubuntu 22.04 defaults to GCC 11)."
+      deskflow_cxx:
+        type: "str"
+        default: "g++-12"
+        description: "C++ compiler for Deskflow; must match deskflow_cc."
+      deskflow_replace_packages:
+        type: "list"
+        elements: "str"
+        default: ["deskflow"]
+        description: "Older packages that own Deskflow's files; removed before the new package is installed."
+      deskflow_pkgs:
+        type: "dict"
+        description: "Build dependency packages keyed by package manager (apt)."
+      deskflow_mode:
+        type: "str"
+        default: ""
+        choices: ["", "server", "client"]
+        description: "server or client runs deskflow-core as a system service on the login screen's display;
+          empty installs only."
+      deskflow_screen_name:
+        type: "str"
+        description: "This host's screen name; the server layout uses it. Defaults to the short inventory name."
+      deskflow_server_address:
+        type: "str"
+        default: ""
+        description: "Client only: the server's address, or several separated by commas."
+      deskflow_port:
+        type: "int"
+        default: 24800
+        description: "TCP port the server listens on."
+      deskflow_display:
+        type: "str"
+        default: ":0"
+        description: "X display of the display manager."
+      deskflow_xauthority:
+        type: "path"
+        default: "/var/run/lightdm/root/:0"
+        description: "X authority file of the display manager (lightdm default)."
+      deskflow_config_dir:
+        type: "path"
+        default: "/etc/deskflow"
+        description: "Settings, server layout, certificate and trusted fingerprints of the service."
+      deskflow_service_name:
+        type: "str"
+        default: "deskflow"
+        description: "Name of the systemd service."
+      deskflow_tls_enabled:
+        type: "bool"
+        default: true
+        description: "Encrypt connections and accept only the paired hosts' certificates."
+      deskflow_tls_key_size:
+        type: "int"
+        default: 2048
+        description: "RSA key size of the generated certificate."
+      deskflow_screens:
+        type: "list"
+        elements: "str"
+        default: []
+        description: "Server only: screen names in the layout."
+      deskflow_links:
+        type: "dict"
+        default: {}
+        description: "Server only: per screen, link lines in Deskflow's server configuration syntax,
+          for example up(50,100) = stone."
+      deskflow_peers:
+        type: "list"
+        elements: "str"
+        default: []
+        description: "Inventory hosts to pair with; the playbook passes the other hosts in the play."
+      deskflow_manage_ufw:
+        type: "bool"
+        default: true
+        description: "Open deskflow_port with ufw on the server when ufw is active."

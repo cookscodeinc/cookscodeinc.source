@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Check for the Deskflow service
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/{{ deskflow_service_name }}.service"
+  register: deskflow_unit
+
+- name: Stop and disable the Deskflow service
+  ansible.builtin.systemd:
+    name: "{{ deskflow_service_name }}"
+    state: stopped
+    enabled: false
+  become: true
+  when: deskflow_unit.stat.exists
+
+- name: Remove the Deskflow service
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ deskflow_service_name }}.service"
+    state: absent
+  become: true
+  notify: Reload systemd for Deskflow
+
+- name: Uninstall Deskflow
+  ansible.builtin.apt:
+    name: ["{{ deskflow_package_name }}"]
+    state: absent
+  become: true

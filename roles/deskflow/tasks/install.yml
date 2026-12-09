@@ -1,0 +1,93 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Install the build dependencies
+  ansible.builtin.apt:
+    name: "{{ deskflow_pkgs.apt }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+
+# Each piece is skipped when its Checkinstall package is already installed, so repeat runs do not rebuild.
+- name: Build the dependency chain into {{ deskflow_deps_prefix }}
+  ansible.builtin.include_role:
+    name: cookscodeinc.utils.autobuild
+  vars:
+    autobuild_git_repo: >-
+      {{ deskflow_dependency.repo | combine({'tags': [deskflow_dependency.tag]})
+         | combine({'url': deskflow_source_urls[deskflow_dependency.name]}
+                   if deskflow_dependency.name in deskflow_source_urls else {}) }}
+    autobuild_build:
+      enable: true
+      script: "{{ deskflow_dependency.script }}"
+      flags: "{{ deskflow_dependency.flags }}"
+      checkinstall: true
+      install_prefix: "{{ deskflow_deps_prefix }}"
+      package_name: "deskflow-deps-{{ deskflow_dependency.name }}"
+      jobs: "{{ deskflow_build_jobs }}"
+      env: "{{ deskflow_deps_env }}"
+    autobuild_pkgs: {}
+    autobuild_manage_packages: false
+    autobuild_build_user: "{{ deskflow_effective_build_user }}"
+  loop: "{{ deskflow_dependency_chain }}"
+  loop_control:
+    loop_var: deskflow_dependency
+    label: "{{ deskflow_dependency.name }} {{ deskflow_dependency.tag }}"
+  when: deskflow_build_dependencies | bool
+
+- name: Check whether this Deskflow version is installed
+  ansible.builtin.command:
+    argv: ["dpkg-query", "-W", "-f=${Status}", "{{ deskflow_package_name }}"]
+  register: deskflow_installed
+  changed_when: false
+  failed_when: false
+
+# The new package installs the same files, so dpkg would refuse it while an older package owns them.
+- name: Remove older Deskflow packages
+  ansible.builtin.apt:
+    name: "{{ deskflow_replace_packages | difference([deskflow_package_name]) }}"
+    state: absent
+  become: true
+  when:
+    - "'install ok installed' not in deskflow_installed.stdout"
+    - deskflow_replace_packages | difference([deskflow_package_name]) | length > 0
+
+- name: Build and install Deskflow {{ deskflow_version }}
+  ansible.builtin.include_role:
+    name: cookscodeinc.utils.autobuild
+  vars:
+    autobuild_git_repo: >-
+      {{ deskflow_git_repo | combine({'url': deskflow_source_urls['deskflow']}
+                                     if 'deskflow' in deskflow_source_urls else {}) }}
+    autobuild_build:
+      enable: true
+      script: "cmake"
+      flags: "{{ deskflow_build_flags | trim }}"
+      checkinstall: true
+      install_prefix: "{{ deskflow_install_prefix }}"
+      package_name: "deskflow"
+      jobs: "{{ deskflow_build_jobs }}"
+      env: >-
+        {{ (deskflow_deps_env if deskflow_build_dependencies | bool else {})
+           | combine({'CC': deskflow_cc, 'CXX': deskflow_cxx}) }}
+    autobuild_pkgs: {}
+    autobuild_manage_packages: false
+    autobuild_build_user: "{{ deskflow_effective_build_user }}"
+
+- name: Read which Qt Deskflow loads
+  ansible.builtin.command:
+    argv: ["ldd", "{{ deskflow_core_binary }}", "{{ deskflow_install_prefix }}/bin/deskflow"]
+  register: deskflow_ldd
+  changed_when: false
+
+- name: Require the private Qt, libei and libportal
+  ansible.builtin.assert:
+    that:
+      - deskflow_ldd.stdout is search(deskflow_deps_prefix ~ '/lib/libQt6Core')
+      - deskflow_ldd.stdout is search(deskflow_deps_prefix ~ '/lib/.*libei')
+      - deskflow_ldd.stdout is search(deskflow_deps_prefix ~ '/lib/.*libportal')
+      - deskflow_ldd.stdout is not search('not found')
+    fail_msg: "Deskflow does not load the libraries from {{ deskflow_deps_prefix }}:\n{{ deskflow_ldd.stdout }}"
+    quiet: true
+  when: deskflow_build_dependencies | bool
