@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+# Lifecycle for the listed libraries: present builds and installs them; absent removes every installed version;
+# teardown also deletes their source checkouts and built packages.
+software_libraries_state: present
+# The source-built library and build-tool roles of this collection to manage, by role name. Each keeps its own
+# settings (<role>_git_repo, <role>_build, ...); this role passes it only the state.
+# Choices: cmake, meson_install, libei, libportal, qtbase, tree_sitter.
+software_libraries_libraries: []
+# Show the requested state and the libraries.
+software_libraries_debug: false

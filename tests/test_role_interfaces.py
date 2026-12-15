@@ -17,6 +17,7 @@ ROLES = (
     "meson_install",
     "osx_kvm",
     "qtbase",
+    "software_libraries",
     "tree_sitter",
 )
 TYPES = {
