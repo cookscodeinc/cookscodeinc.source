@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 ---
+# Lifecycle: present builds and installs; absent removes every installed version; teardown also deletes
+# the source checkouts and built packages (cookscodeinc.utils.autobuild uninstall.yml).
+cmake_state: present
 cmake_git_repo:
   provider: "github"
   owner: "Kitware"
