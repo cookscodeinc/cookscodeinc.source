@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+minor_changes:
+  - >-
+    software_libraries - Add a role that builds, installs or removes the listed source-built libraries and
+    build tools (cmake, meson_install, libei, libportal, qtbase, tree_sitter): build tools first, removal in
+    reverse order, each library keeping its own settings.
