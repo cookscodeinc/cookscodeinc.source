@@ -6,6 +6,7 @@
 
 | Variable | Type | Description / Choices | Default |
 | :--- | :--- | :--- | :--- |
+| `meson_install_state` | str | `present` builds and installs; `absent` removes every installed version; `teardown` also deletes the source checkouts and built packages. Choices: `present`, `absent`, `teardown`. | `"present"` |
 | `meson_install_git_repo` | dict | Upstream repository selection and requested source revisions passed to Autobuild. | `{"provider": "github", "owner": "keithbowes", "name": "meson-install"}` |
 | `meson_install_build` | dict | Build options passed to Autobuild. | `{"enable": false, "script": "make", "bashrc": {"enabled": true}, "checkinstall": false}` |
 | `meson_install_pkgs` | dict | Build dependency package lists keyed by package manager. | `{"apt": [], "dnf": [], "pacman": []}` |

@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+# Removes every version installed from libei_git_repo and libei_build (cookscodeinc.utils.autobuild
+# uninstall.yml); teardown also deletes the source checkouts and built packages. Build dependencies stay.
+- name: Collect running user facts
+  ansible.builtin.include_role:
+    name: cookscodeinc.utils.general
+    tasks_from: sudo_user_facts.yml
+  when: sudo_user is not defined
+
+- name: Remove every installed version of libei
+  ansible.builtin.include_role:
+    name: cookscodeinc.utils.autobuild
+    tasks_from: uninstall.yml
+  vars:
+    autobuild_git_repo: "{{ libei_git_repo }}"
+    autobuild_build: "{{ libei_build }}"
+    autobuild_pkgs: "{{ libei_pkgs }}"
+    autobuild_remove_sources: "{{ libei_state == 'teardown' }}"
+  when: sudo_user is defined

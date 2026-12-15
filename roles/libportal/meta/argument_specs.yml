@@ -5,6 +5,15 @@ argument_specs:
   main:
     short_description: "Configure libportal role inputs."
     options:
+      libportal_state:
+        type: "str"
+        default: "present"
+        choices:
+          - "present"
+          - "absent"
+          - "teardown"
+        description: "`present` builds and installs; `absent` removes every installed version; `teardown` also
+          deletes the source checkouts and built packages."
       libportal_git_repo:
         type: "dict"
         description: "Upstream repository selection and requested source revisions passed to Autobuild."

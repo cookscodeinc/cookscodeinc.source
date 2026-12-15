@@ -10,6 +10,7 @@
 
 | Variable | Type | Description / Choices | Default |
 | :--- | :--- | :--- | :--- |
+| `libei_state` | str | `present` builds and installs; `absent` removes every installed version; `teardown` also deletes the source checkouts and built packages. Choices: `present`, `absent`, `teardown`. | `"present"` |
 | `libei_git_repo` | dict | Upstream repository selection and requested source revisions passed to Autobuild. | `{"provider": "gitlab-freedesktop", "owner": "libinput", "name": "libei", "tags": []}` |
 | `libei_build` | dict | Build options passed to Autobuild. | `{"enable": true, "script": "meson-ninja", "checkinstall": true}` |
 | `libei_pkgs` | dict | Build dependency package lists keyed by package manager. | See `defaults/main.yml` |
