@@ -39,6 +39,7 @@ dependencies:
   community.general: ">=12.0.0"
 
 build_ignore:
+  - "ansible-navigator.yml"
   - "molecule"
   - "roles/*/molecule"
   - ".ansible"
