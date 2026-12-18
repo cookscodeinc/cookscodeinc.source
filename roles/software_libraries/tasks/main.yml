@@ -1,0 +1,127 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Display the software_libraries request
+  ansible.builtin.debug:
+    msg: "{{ software_libraries_state }}: {{ software_libraries_libraries }}"
+  when: software_libraries_debug | bool
+
+- name: Validate the requested libraries
+  ansible.builtin.assert:
+    that:
+      - software_libraries_state in ['present', 'absent', 'teardown']
+      - >-
+        software_libraries_libraries
+        | difference(['cmake', 'meson_install', 'libei', 'libportal', 'qtbase', 'tree_sitter']) | length == 0
+    fail_msg: "software_libraries_libraries may name only: cmake, meson_install, libei, libportal, qtbase, tree_sitter."
+    quiet: true
+
+# Build tools first, then the libraries.
+- name: Build and install cmake
+  ansible.builtin.include_role:
+    name: cookscodeinc.source.cmake
+  vars:
+    cmake_state: "present"
+  when:
+    - software_libraries_state | default('present') == 'present'
+    - "'cmake' in software_libraries_libraries"
+
+- name: Build and install meson_install
+  ansible.builtin.include_role:
+    name: cookscodeinc.source.meson_install
+  vars:
+    meson_install_state: "present"
+  when:
+    - software_libraries_state | default('present') == 'present'
+    - "'meson_install' in software_libraries_libraries"
+
+- name: Build and install libei
+  ansible.builtin.include_role:
+    name: cookscodeinc.source.libei
+  vars:
+    libei_state: "present"
+  when:
+    - software_libraries_state | default('present') == 'present'
+    - "'libei' in software_libraries_libraries"
+
+- name: Build and install libportal
+  ansible.builtin.include_role:
+    name: cookscodeinc.source.libportal
+  vars:
+    libportal_state: "present"
+  when:
+    - software_libraries_state | default('present') == 'present'
+    - "'libportal' in software_libraries_libraries"
+
+- name: Build and install qtbase
+  ansible.builtin.include_role:
+    name: cookscodeinc.source.qtbase
+  vars:
+    qtbase_state: "present"
+  when:
+    - software_libraries_state | default('present') == 'present'
+    - "'qtbase' in software_libraries_libraries"
+
+- name: Build and install tree_sitter
+  ansible.builtin.include_role:
+    name: cookscodeinc.source.tree_sitter
+  vars:
+    tree_sitter_state: "present"
+  when:
+    - software_libraries_state | default('present') == 'present'
+    - "'tree_sitter' in software_libraries_libraries"
+
+# Removal in reverse order: the libraries, then the build tools they needed.
+- name: Remove tree_sitter
+  ansible.builtin.include_role:
+    name: cookscodeinc.source.tree_sitter
+  vars:
+    tree_sitter_state: "{{ software_libraries_state }}"
+  when:
+    - software_libraries_state | default('present') in ['absent', 'teardown']
+    - "'tree_sitter' in software_libraries_libraries"
+
+- name: Remove qtbase
+  ansible.builtin.include_role:
+    name: cookscodeinc.source.qtbase
+  vars:
+    qtbase_state: "{{ software_libraries_state }}"
+  when:
+    - software_libraries_state | default('present') in ['absent', 'teardown']
+    - "'qtbase' in software_libraries_libraries"
+
+- name: Remove libportal
+  ansible.builtin.include_role:
+    name: cookscodeinc.source.libportal
+  vars:
+    libportal_state: "{{ software_libraries_state }}"
+  when:
+    - software_libraries_state | default('present') in ['absent', 'teardown']
+    - "'libportal' in software_libraries_libraries"
+
+- name: Remove libei
+  ansible.builtin.include_role:
+    name: cookscodeinc.source.libei
+  vars:
+    libei_state: "{{ software_libraries_state }}"
+  when:
+    - software_libraries_state | default('present') in ['absent', 'teardown']
+    - "'libei' in software_libraries_libraries"
+
+- name: Remove meson_install
+  ansible.builtin.include_role:
+    name: cookscodeinc.source.meson_install
+  vars:
+    meson_install_state: "{{ software_libraries_state }}"
+  when:
+    - software_libraries_state | default('present') in ['absent', 'teardown']
+    - "'meson_install' in software_libraries_libraries"
+
+- name: Remove cmake
+  ansible.builtin.include_role:
+    name: cookscodeinc.source.cmake
+  vars:
+    cmake_state: "{{ software_libraries_state }}"
+  when:
+    - software_libraries_state | default('present') in ['absent', 'teardown']
+    - "'cmake' in software_libraries_libraries"

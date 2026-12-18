@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: "Build, install or remove a list of source-built libraries."
+    options:
+      software_libraries_state:
+        type: "str"
+        default: "present"
+        choices:
+          - "present"
+          - "absent"
+          - "teardown"
+        description: "`present` builds and installs the listed libraries; `absent` removes every installed version;
+          `teardown` also deletes their source checkouts and built packages."
+      software_libraries_libraries:
+        type: "list"
+        elements: "str"
+        default: []
+        choices:
+          - "cmake"
+          - "meson_install"
+          - "libei"
+          - "libportal"
+          - "qtbase"
+          - "tree_sitter"
+        description: "The library and build-tool roles of this collection to manage. Build tools run first, and
+          removal runs in reverse order."
+      software_libraries_debug:
+        type: "bool"
+        default: false
+        description: "Display the requested state and the libraries."

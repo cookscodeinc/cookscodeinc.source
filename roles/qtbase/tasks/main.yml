@@ -1,5 +1,17 @@
 # SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 ---
+- name: Validate the requested qtbase state
+  ansible.builtin.assert:
+    that:
+      - qtbase_state in ['present', 'absent', 'teardown']
+    fail_msg: "qtbase_state must be present, absent or teardown."
+    quiet: true
+
 - name: Execute qtbase source installation
   ansible.builtin.include_tasks: "qtbase-install.yml"
+  when: qtbase_state | default('present') == 'present'
+
+- name: Remove qtbase
+  ansible.builtin.include_tasks: "uninstall.yml"
+  when: qtbase_state | default('present') in ['absent', 'teardown']

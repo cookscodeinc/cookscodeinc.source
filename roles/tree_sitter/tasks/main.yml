@@ -1,5 +1,17 @@
 # SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 ---
+- name: Validate the requested tree sitter state
+  ansible.builtin.assert:
+    that:
+      - tree_sitter_state in ['present', 'absent', 'teardown']
+    fail_msg: "tree_sitter_state must be present, absent or teardown."
+    quiet: true
+
 - name: Execute tree sitter source installation
   ansible.builtin.include_tasks: "tree-sitter-install.yml"
+  when: tree_sitter_state | default('present') == 'present'
+
+- name: Remove tree sitter
+  ansible.builtin.include_tasks: "uninstall.yml"
+  when: tree_sitter_state | default('present') in ['absent', 'teardown']
