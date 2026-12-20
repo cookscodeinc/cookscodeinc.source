@@ -70,14 +70,14 @@ Do not also start the Deskflow window's own server or client on these hosts: the
 
 ```yaml
 # group_vars/deskflow_hosts.yml
-deskflow_screens: [server1, server3]
+deskflow_screens: [desk-a, desk-b]
 deskflow_links:
-  server1: ["up(50,100) = server3"]
-  server3: ["down = server1(50,100)"]
+  desk-a: ["up(50,100) = desk-b"]
+  desk-b: ["down = desk-a(50,100)"]
 
 # host_vars
-server1: {deskflow_mode: server}
-server3: {deskflow_mode: client, deskflow_server_address: 192.0.2.25}
+desk-a: {deskflow_mode: server}
+desk-b: {deskflow_mode: client, deskflow_server_address: 192.0.2.25}
 ```
 
 ```shell
