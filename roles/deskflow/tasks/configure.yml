@@ -125,7 +125,7 @@
   register: deskflow_unit_file
   notify: Restart Deskflow
 
-# Reload systemd only when the unit changed: an unneeded daemon-reload once stalled PID 1 on server1.
+# Reload systemd only when the unit changed: an unneeded daemon-reload once stalled PID 1 on a host.
 - name: Enable and start the Deskflow service
   ansible.builtin.systemd:
     name: "{{ deskflow_service_name }}"

@@ -38,17 +38,17 @@ def render(name: str, **values: object) -> str:
 
 SERVER = {
     "deskflow_mode": "server",
-    "deskflow_screen_name": "server1",
+    "deskflow_screen_name": "desk-a",
     "deskflow_port": 24800,
     "deskflow_tls_enabled": True,
     "deskflow_tls_certificate": "/etc/deskflow/tls/deskflow.pem",
     "deskflow_server_config": "/etc/deskflow/deskflow-server.conf",
     "deskflow_settings_file": "/etc/deskflow/Deskflow.conf",
     "deskflow_server_address": "",
-    "deskflow_screens": ["server1", "server3"],
+    "deskflow_screens": ["desk-a", "desk-b"],
     "deskflow_links": {
-        "server1": ["up(50,100) = server3"],
-        "server3": ["down = server1(50,100)"],
+        "desk-a": ["up(50,100) = desk-b"],
+        "desk-b": ["down = desk-a(50,100)"],
     },
     "deskflow_display": ":0",
     "deskflow_display_number": "0",
@@ -59,7 +59,7 @@ SERVER = {
 CLIENT = {
     **SERVER,
     "deskflow_mode": "client",
-    "deskflow_screen_name": "server3",
+    "deskflow_screen_name": "desk-b",
     "deskflow_server_address": "192.0.2.25",
 }
 
@@ -133,17 +133,17 @@ def test_lifecycle_dispatch() -> None:
 def test_server_settings_and_layout() -> None:
     """The server points at its external layout file and checks client fingerprints."""
     parsed = settings(SERVER)
-    assert parsed["core"]["computerName"] == "server1"
+    assert parsed["core"]["computerName"] == "desk-a"
     assert parsed["server"]["externalConfig"] == "true"
     assert parsed["server"]["externalConfigFile"] == "/etc/deskflow/deskflow-server.conf"
     assert parsed["security"]["tlsEnabled"] == "true"
     assert parsed["security"]["checkPeerFingerprints"] == "true"
     layout = render("deskflow-server.conf.j2", **SERVER)
-    assert parsed["computer_server1"]["name"] == "server1"
-    assert parsed["computer_stone"]["name"] == "server3"
+    assert parsed["computer_desk-a"]["name"] == "desk-a"
+    assert parsed["computer_desk-b"]["name"] == "desk-b"
     assert "section: screens" not in layout
-    assert "\tserver1:\n\t\tup(50,100) = server3\n" in layout
-    assert "\tstone:\n\t\tdown = server1(50,100)\n" in layout
+    assert "\tdesk-a:\n\t\tup(50,100) = desk-b\n" in layout
+    assert "\tdesk-b:\n\t\tdown = desk-a(50,100)\n" in layout
 
 
 def test_client_settings() -> None:
@@ -151,7 +151,7 @@ def test_client_settings() -> None:
     parsed = settings(CLIENT)
     assert parsed["client"]["remoteHost"] == "192.0.2.25"
     assert parsed["server"]["externalConfig"] == "false"
-    assert parsed["core"]["computerName"] == "server3"
+    assert parsed["core"]["computerName"] == "desk-b"
 
 
 @pytest.mark.parametrize("values", [SERVER, CLIENT], ids=["server", "client"])
