@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 ---
-# Compatibility entry point for playbooks/deskflow-source-install.yml and older callers.
+# Compatibility entry point for older callers.
 - name: Run the Deskflow role
   ansible.builtin.include_tasks: main.yml

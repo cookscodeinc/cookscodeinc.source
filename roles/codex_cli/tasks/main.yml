@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 ---
-- name: Require explicitly approved exact offline native worker
+- name: Require an explicitly approved exact offline native runtime
   ansible.builtin.assert:
     that:
       - not ansible_check_mode
@@ -39,5 +39,5 @@
 - name: Stage authenticated public artifact on the controller
   ansible.builtin.include_tasks: configure/01_seed.yml
 
-- name: Install the native runtime and prove the worker sandbox
+- name: Install the native runtime
   ansible.builtin.include_tasks: state/install.yml

@@ -8,7 +8,7 @@ argument_specs:
       codex_cli_install_approved:
         type: bool
         default: false
-        description: "Approve only native runtime installation and sandbox acceptance."
+        description: "Approve only the native runtime installation."
       codex_cli_guest_uuid:
         type: str
         required: true

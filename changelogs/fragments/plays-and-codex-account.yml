@@ -1,0 +1,8 @@
+---
+breaking_changes:
+  - >-
+    plays - each role has one play with its name: act, cmake, emacs, libei, libportal, meson_install, qtbase and
+    tree_sitter replace the ``*-source-install`` plays; ``deskflow`` replaces ``deskflow-source-install``;
+    ``emacs --tags configure`` replaces ``emacs-configure``.
+  - >-
+    codex_cli - the role installs the program only. It no longer makes an account or runs the sandbox probe.
