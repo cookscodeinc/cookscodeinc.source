@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 ---
-- name: Install emacs from source code to localhost; --tags configure writes Init.el
+- name: Install emacs from source code to localhost
   hosts: localhost
   gather_facts: true
   become: true
@@ -10,8 +10,3 @@
       ansible.builtin.include_role:
         name: cookscodeinc.source.emacs
         tasks_from: "install.yml"
-    - name: Configure Emacs Init.el
-      ansible.builtin.include_role:
-        name: cookscodeinc.source.emacs
-        tasks_from: "configure.yml"
-      tags: ["never", "configure"]
