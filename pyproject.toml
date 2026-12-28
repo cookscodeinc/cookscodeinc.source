@@ -24,7 +24,7 @@ name = "cookscodeinc.source"
 version = "1.0.0"
 description = "Ansible roles for installing software from source."
 authors = [
-    { name="Jared W. Cook", email="jcook3701+github@gmail.com" }
+    { name="Jared W. Cook", email="contact@cookscodeinc.com" }
 ]
 readme = "./README.md"
 license = "AGPL-3.0-or-later"
