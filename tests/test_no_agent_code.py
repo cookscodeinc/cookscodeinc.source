@@ -46,6 +46,7 @@ def tracked(root: Path) -> list[str]:
         cwd=root,
         capture_output=True,
         text=True,
+        check=False,
     )
     listed = [path for path in run.stdout.split("\0") if path]
     assert run.returncode == 0 and listed, f"Git lists no files in {root}: {run.stderr}"
@@ -59,9 +60,17 @@ def is_guide(rel: str) -> bool:
 def found(root: Path) -> dict[str, str]:
     """Every name and every file that is about AI agents, with the reason."""
     hits: dict[str, str] = {}
-    allowed = (f"roles/{ALLOWED}/", f"playbooks/{ALLOWED}.yml", *(f"plugins/action/{name}" for name in ENROLLMENT))
+    allowed = (
+        f"roles/{ALLOWED}/",
+        f"playbooks/{ALLOWED}.yml",
+        *(f"plugins/action/{name}" for name in ENROLLMENT),
+    )
     files = tracked(root)
-    roles = {rel.split("/")[1] for rel in files if rel.startswith("roles/") and rel.count("/") > 1}
+    roles = {
+        rel.split("/")[1]
+        for rel in files
+        if rel.startswith("roles/") and rel.count("/") > 1
+    }
     for rel in files:
         top, path = rel.split("/")[0], root / rel
         if not path.is_file() or rel.startswith(allowed):
@@ -82,9 +91,9 @@ def found(root: Path) -> dict[str, str]:
             continue
         for number, line in enumerate(text.splitlines(), 1):
             # The play that includes the agent container names it.
-            line = OTHER.sub("", line)
+            said = OTHER.sub("", line)
             for why, pattern in HITS:
-                if match := pattern.search(line):
+                if match := pattern.search(said):
                     hits[rel] = f"line {number} {why}: {match.group(0)}"
                     break
             if rel in hits:
@@ -94,8 +103,9 @@ def found(root: Path) -> dict[str, str]:
 
 def test_no_agent_code() -> None:
     hits = found(ROOT)
-    assert not hits, "Agent code belongs in cookscodeinc.ai, not in this collection. Move it there:\n" + "\n".join(
-        f"  {path}: {why}" for path, why in sorted(hits.items())
+    assert not hits, (
+        "Agent code belongs in cookscodeinc.ai, not in this collection. Move it there:\n"
+        + "\n".join(f"  {path}: {why}" for path, why in sorted(hits.items()))
     )
 
 
@@ -145,7 +155,9 @@ def test_only_what_git_tracks_is_read(tmp_path: Path) -> None:
     assert set(found(root)) == {"plugins/example.egg-info/SOURCES.txt"}
 
 
-def test_no_list_from_git_is_a_failure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_no_list_from_git_is_a_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
     (tmp_path / "roles/app/tasks").mkdir(parents=True)
     (tmp_path / "roles/app/tasks/main.yml").write_text("[]\n", encoding="utf-8")
