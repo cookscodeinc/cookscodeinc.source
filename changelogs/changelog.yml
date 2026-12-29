@@ -22,7 +22,7 @@ releases:
         - Preview project documentation locally with Docker Compose and live reload.
         - Reconcile shared development tooling, protected CLA storage, documentation,
           and Galaxy publication.
-        - Use the shared Cook's Code spelling dictionary and align development dependencies
+        - Use the shared Cook's Code, Inc. spelling dictionary and align development dependencies
           with the collection template.
       release_summary: This is the initial release of the cookscodeinc.source collection.
         Ansible roles for installing software from source.
