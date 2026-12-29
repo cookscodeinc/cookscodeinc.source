@@ -1,4 +1,0 @@
-# Agent code that was already in this collection when the guard was added (2026-12-14), one per line,
-# with its reason after "  # ". This list only shrinks: when an entry moves to cookscodeinc.ai, delete its line.
-# New agent code goes in cookscodeinc.ai, never here (decided; ~/PRODUCT_LINE.md "Where new code goes").
-# (none)

@@ -1,0 +1,4 @@
+---
+breaking_changes:
+  - >-
+    codex_cli - the role installs the program only. It no longer makes an account or runs the sandbox probe.

@@ -3,7 +3,7 @@
 ---
 galaxy_info:
   author: "Jared W. Cook"
-  description: "Offline native Codex runtime and sandbox acceptance"
+  description: "Offline native Codex runtime"
   company: "Cook's Code, Inc."
   license: "AGPL-3.0-or-later"
   min_ansible_version: "2.19"

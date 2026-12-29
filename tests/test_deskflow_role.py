@@ -6,7 +6,6 @@ The templates are rendered with Jinja for a server and a client; nothing runs on
 """
 
 import configparser
-import re
 from pathlib import Path
 
 import pytest
@@ -30,7 +29,7 @@ def render(name: str, **values: object) -> str:
         keep_trailing_newline=True,
         trim_blocks=True,
     )
-    env.filters["bool"] = lambda value: bool(value)
+    env.filters["bool"] = bool
     env.filters["int"] = int
     env.filters["quote"] = lambda value: value
     return env.get_template(name).render(ansible_managed="managed", **values)

@@ -20,9 +20,7 @@ VERSION = "0.169.1"
 def archive(root: Path, kind: str = "valid") -> tuple[Path, str]:
     path = root / "codex.tgz"
     files: dict[str, bytes] = dict.fromkeys(HELPER["REQUIRED"], b"synthetic fixture")
-    files["package.json"] = json.dumps(
-        {"name": "@openai/codex", "version": VERSION + "-linux-x64"}
-    ).encode()
+    files["package.json"] = json.dumps({"name": "@openai/codex", "version": VERSION + "-linux-x64"}).encode()
     if kind == "missing":
         del files[HELPER["PLATFORM"] + "/bin/codex"]
     elif kind == "wrong-version":
@@ -57,9 +55,7 @@ def test_archive_install_and_repeat(tmp_path: Path) -> None:
     assert binary.stat().st_mode & 0o777 == 0o755
 
 
-@pytest.mark.parametrize(
-    "kind", ["missing", "wrong-version", "traversal", "symlink", "bad-hash"]
-)
+@pytest.mark.parametrize("kind", ["missing", "wrong-version", "traversal", "symlink", "bad-hash"])
 def test_invalid_archive_rejected(tmp_path: Path, kind: str) -> None:
     path, checksum = archive(tmp_path, kind)
     if kind == "bad-hash":
@@ -73,9 +69,7 @@ def test_invalid_archive_rejected(tmp_path: Path, kind: str) -> None:
     assert not target.exists()
 
 
-@pytest.mark.parametrize(
-    "kind", ["modified", "missing", "extra", "symlink", "permissions"]
-)
+@pytest.mark.parametrize("kind", ["modified", "missing", "extra", "symlink", "permissions"])
 def test_existing_drift_not_repaired(tmp_path: Path, kind: str) -> None:
     path, checksum = archive(tmp_path)
     parent = tmp_path / "native"
@@ -99,22 +93,7 @@ def test_existing_drift_not_repaired(tmp_path: Path, kind: str) -> None:
         HELPER["install"](path, checksum, target, VERSION)
 
 
-def test_explicit_guest_and_sandbox_gates() -> None:
+def test_explicit_guest_gates() -> None:
     tasks = yaml.safe_load((ROLE / "tasks/main.yml").read_text())
-    assert (
-        "codex_cli_install_approved | bool"
-        in tasks[0]["ansible.builtin.assert"]["that"]
-    )
+    assert "codex_cli_install_approved | bool" in tasks[0]["ansible.builtin.assert"]["that"]
     assert "kvm" in str(tasks[3])
-    sandbox = runpy.run_path(str(ROLE / "files/codex_sandbox_probe.py"))
-    assert sandbox["SUCCESS"].startswith("PASS")
-    code = (ROLE / "files/codex_sandbox_probe.py").read_text()
-    assert '"--permission-profile"' in code
-    assert '":workspace"' in code
-    assert "sandbox_mode=" not in code
-    assert "exclude_tmpdir_env_var=true" in code
-    assert "exclude_slash_tmp=true" in code
-    assert "Sandbox namespace creation failed" in code
-    assert "network_access=false" in code
-    assert "dangerously" not in code
-    assert "codex-worker" in code
