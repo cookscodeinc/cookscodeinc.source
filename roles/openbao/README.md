@@ -80,11 +80,11 @@ managed on the Ansible controller.
     - role: cookscodeinc.source.openbao
       vars:
         openbao_archive: /srv/automation/artifacts/openbao_2.7.3_linux_amd64.tar.gz
-        openbao_bind_ip: "10.50.20.10"
+        openbao_bind_ip: "192.0.2.10"
         openbao_tls_name: "openbao.example"
         openbao_trusted_ipv4:
-          - "10.50.20.20"
-          - "10.50.20.30"
+          - "192.0.2.20"
+          - "192.0.2.30"
         openbao_ca_certificate: /srv/automation/pki/openbao/ca.crt
         openbao_ca_key: /srv/automation/pki/openbao/ca.key
 ```
