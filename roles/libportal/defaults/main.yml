@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+# Lifecycle: present builds and installs; absent removes every installed version; teardown also deletes
+# the source checkouts and built packages (cookscodeinc.utils.autobuild uninstall.yml).
+libportal_state: present
+libportal_git_repo:
+  provider: "github"
+  owner: "flatpak"
+  name: "libportal"
+  tags: [] # defaults to latest tag or master workspace
+
+libportal_build:
+  enable: true
+  script: "meson-ninja"
+  checkinstall: true
+
+libportal_pkgs:
+  apt: [meson, ninja-build, pkg-config, gcc, libglib2.0-dev, wget]
+  dnf: []
+  pacman: []
+
+libportal_debug: false

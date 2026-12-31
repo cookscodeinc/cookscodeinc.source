@@ -1,0 +1,90 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+# Ubuntu 22.04's libmd4c-dev CMake file names a library the package does not ship, so Qt uses its bundled
+# markdown reader (system_textmarkdownreader OFF) and never looks for md4c (Qt searches for it unconditionally).
+# Deskflow 1.27 minimums: cmake 3.24, Qt 6.7, libportal 0.9.1, libei 1.3. Built in this order into
+# deskflow_deps_prefix, each as the Checkinstall package deskflow-deps-<name>-<version>.
+deskflow_dependency_chain:
+  - name: "cmake"
+    repo: {provider: "github", owner: "Kitware", name: "CMake"}
+    tag: "v3.30.6"
+    script: "cmake"
+    flags: "-G Ninja -DBUILD_TESTING=OFF -DCMAKE_USE_OPENSSL=ON"
+  - name: "qtbase"
+    repo: {provider: "github", owner: "qt", name: "qtbase"}
+    tag: "v6.8.3"
+    script: "cmake"
+    flags: >-
+      -G Ninja -DQT_BUILD_EXAMPLES=OFF -DQT_BUILD_TESTS=OFF -DFEATURE_sql=OFF
+      -DFEATURE_xcb=ON -DFEATURE_xcb_xlib=ON -DFEATURE_gtk3=ON -DFEATURE_fontconfig=ON
+      -DFEATURE_openssl_linked=ON -DFEATURE_dbus=ON -DINPUT_opengl=desktop
+      -DFEATURE_system_textmarkdownreader=OFF -DCMAKE_DISABLE_FIND_PACKAGE_md4c=TRUE
+  - name: "qtsvg"
+    repo: {provider: "github", owner: "qt", name: "qtsvg"}
+    tag: "v6.8.3"
+    script: "cmake"
+    flags: "-G Ninja -DQT_BUILD_EXAMPLES=OFF -DQT_BUILD_TESTS=OFF"
+  - name: "qttools"
+    # The qlitehtml submodule is only for Qt Assistant, which is not built.
+    repo: {provider: "github", owner: "qt", name: "qttools", recursive: false}
+    tag: "v6.8.3"
+    script: "cmake"
+    flags: >-
+      -G Ninja -DQT_BUILD_EXAMPLES=OFF -DQT_BUILD_TESTS=OFF -DFEATURE_assistant=OFF -DFEATURE_designer=OFF
+      -DFEATURE_distancefieldgenerator=OFF -DFEATURE_pixeltool=OFF -DFEATURE_qdoc=OFF -DFEATURE_clang=OFF
+      -DFEATURE_qtattributionsscanner=OFF -DFEATURE_qtdiag=OFF -DFEATURE_qtplugininfo=OFF -DFEATURE_qev=OFF
+  - name: "libei"
+    repo: {provider: "gitlab-freedesktop", owner: "libinput", name: "libei"}
+    tag: "1.3.0"
+    script: "meson-ninja"
+    flags: "-Dtests=disabled -Ddocumentation=[]"
+  - name: "libportal"
+    repo: {provider: "github", owner: "flatpak", name: "libportal"}
+    tag: "0.9.1"
+    script: "meson-ninja"
+    flags: >-
+      -Dbackend-gtk3=disabled -Dbackend-gtk4=disabled -Dbackend-qt5=disabled -Dbackend-qt6=disabled
+      -Dintrospection=false -Dvapi=false -Ddocs=false -Dtests=false
+
+# Library directories inside the private prefix (Qt uses lib, Meson uses the multiarch directory).
+deskflow_deps_libdirs:
+  - "{{ deskflow_deps_prefix }}/lib"
+  - "{{ deskflow_deps_prefix }}/lib/{{ ansible_facts['architecture'] }}-linux-gnu"
+deskflow_deps_env:
+  PATH: "{{ deskflow_deps_prefix }}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  CMAKE_PREFIX_PATH: "{{ deskflow_deps_prefix }}"
+  PKG_CONFIG_PATH: >-
+    {{ (deskflow_deps_libdirs | map('regex_replace', '$', '/pkgconfig') | list
+        + [deskflow_deps_prefix ~ '/share/pkgconfig']) | join(':') }}
+  LD_LIBRARY_PATH: "{{ deskflow_deps_libdirs | join(':') }}"
+
+deskflow_build_flags: >-
+  -G Ninja -DBUILD_TESTS=OFF -DBUILD_INSTALLER=OFF
+  {% if deskflow_build_dependencies | bool %}
+  -DCMAKE_PREFIX_PATH={{ deskflow_deps_prefix }}
+  -DCMAKE_INSTALL_RPATH={{ deskflow_deps_libdirs | join(';') }}
+  -DCMAKE_BUILD_WITH_INSTALL_RPATH=OFF
+  {% endif %}
+
+# Same fallback as Autobuild: the sudo account, else the connection account.
+deskflow_effective_build_user: >-
+  {{ deskflow_build_user if deskflow_build_user | length > 0
+     else (ansible_facts.env.SUDO_USER | default(ansible_facts.user_id, true)) }}
+deskflow_package_version: "{{ deskflow_version | regex_replace('^v', '') }}"
+deskflow_package_name: "deskflow-{{ deskflow_package_version }}"
+deskflow_dependency_packages: >-
+  {{ deskflow_dependency_chain
+     | map(attribute='name') | map('regex_replace', '^', 'deskflow-deps-') | list
+     | zip(deskflow_dependency_chain | map(attribute='tag') | map('regex_replace', '^v', '') | list)
+     | map('join', '-') | list }}
+
+deskflow_settings_file: "{{ deskflow_config_dir }}/Deskflow.conf"
+deskflow_server_config: "{{ deskflow_config_dir }}/deskflow-server.conf"
+deskflow_tls_dir: "{{ deskflow_config_dir }}/tls"
+deskflow_tls_certificate: "{{ deskflow_tls_dir }}/deskflow.pem"
+deskflow_trust_file: >-
+  {{ deskflow_tls_dir ~ ('/trusted-servers' if deskflow_mode == 'client' else '/trusted-clients') }}
+deskflow_wait_script: "{{ deskflow_config_dir }}/wait-for-display.sh"
+deskflow_display_number: "{{ deskflow_display | regex_replace('^[^:]*:([0-9]+).*$', '\\1') }}"
+deskflow_core_binary: "{{ deskflow_install_prefix }}/bin/deskflow-core"

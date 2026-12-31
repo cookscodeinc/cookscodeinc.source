@@ -1,0 +1,39 @@
+---
+ancestor: null
+releases:
+  1.0.0:
+    changes:
+      breaking_changes:
+        - Configure Emacs account tooling and credential management explicitly instead
+          of using the missing Homelab roles.
+        - Use the cookscodeinc namespace and updated fully qualified collection names.
+      bugfixes:
+        - Keep Ansible lint dependencies compatible with Python 3.11.
+      minor_changes:
+        - Add Molecule role contract scenarios and opt-in disposable-target runtime
+          tests.
+        - Add an explicit non-root OSX-KVM source checkout role.
+        - Connect source installers to the reconciled Autobuild role and provide role
+          entry points.
+        - Expose existing Autobuild inputs through normal role-default precedence
+          and argument specifications.
+        - Mirror validated Galaxy collection archives and checksums to GitHub Releases
+          when enabled.
+        - Preview project documentation locally with Docker Compose and live reload.
+        - Reconcile shared development tooling, protected CLA storage, documentation,
+          and Galaxy publication.
+        - Use the shared Cook's Code, Inc. spelling dictionary and align development dependencies
+          with the collection template.
+      release_summary: This is the initial release of the cookscodeinc.source collection.
+        Ansible roles for installing software from source.
+    fragments:
+      - ansible-lint-python-compatibility.yml
+      - containerized-docs-preview.yml
+      - github-release-mirror.yml
+      - initial_release_summary.yml
+      - molecule-coverage.yml
+      - namespace-migration.yml
+      - role-interfaces.yml
+      - role-reconciliation.yml
+      - shared-development-tools.yml
+    release_date: '2026-11-29'

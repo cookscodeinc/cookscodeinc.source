@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Validate the requested libei state
+  ansible.builtin.assert:
+    that:
+      - libei_state in ['present', 'absent', 'teardown']
+    fail_msg: "libei_state must be present, absent or teardown."
+    quiet: true
+
+- name: Execute libei source installation
+  ansible.builtin.include_tasks: "libei-install.yml"
+  when: libei_state | default('present') == 'present'
+
+- name: Remove libei
+  ansible.builtin.include_tasks: "uninstall.yml"
+  when: libei_state | default('present') in ['absent', 'teardown']

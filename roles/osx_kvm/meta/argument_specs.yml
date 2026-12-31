@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: "Manage osx kvm."
+    options:
+      osx_kvm_state:
+        type: "str"
+        description: "Role lifecycle state."
+        default: "present"
+        choices: ["present", "absent", "teardown"]
+      osx_kvm_debug:
+        type: "bool"
+        description: "Display non-sensitive role settings."
+        default: false
+      osx_kvm_repository:
+        type: "str"
+        description: "Upstream source repository."
+        default: "https://github.com/kholia/OSX-KVM.git"
+      osx_kvm_revision:
+        type: "str"
+        description: "Explicit Git revision, tag or commit."
+        default: ""
+      osx_kvm_checkout_dir:
+        type: "path"
+        description: "Absolute dedicated source checkout directory."
+        default: ""
+      osx_kvm_checkout_user:
+        type: "str"
+        description: "Explicit non-root account that owns the source checkout."
+        default: ""
+      osx_kvm_update:
+        type: "bool"
+        description: "Allow updating an existing Git checkout."
+        default: false

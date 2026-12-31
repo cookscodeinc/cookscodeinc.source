@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright © 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+# Build Deskflow from source, run it before login and pair the hosts with each other.
+# Import as cookscodeinc.source.deskflow. Run the server and its clients together so their
+# certificate fingerprints can be exchanged; with --limit, a peer outside the run keeps its earlier entry.
+#
+# Inventory: put the hosts in deskflow_hosts (or set deskflow_target_hosts) and set per host deskflow_mode
+# (server or client), deskflow_server_address on clients, and deskflow_screens and deskflow_links on the server.
+- name: "Deskflow from source, pre-login and paired"
+  hosts: "{{ deskflow_target_hosts | default('deskflow_hosts') }}"
+  gather_facts: true
+  become: true
+  tasks:
+    - name: "Manage Deskflow"
+      ansible.builtin.include_role:
+        name: cookscodeinc.source.deskflow
+      vars:
+        deskflow_peers: "{{ ansible_play_hosts_all | difference([inventory_hostname]) }}"
